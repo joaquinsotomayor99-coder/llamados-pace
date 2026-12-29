@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Llamados Postulación PACE</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f4f6f8;--c:#fff;--t:#1b2733;--m:#5d6b78;--b:#d5dde4;--p:#0b5cad;--ok:#1a7f4b;--wa:#b26a00;--er:#b3261e;--gr:#6b7782}
+@media(prefers-color-scheme:dark){:root{--bg:#12181e;--c:#1c252d;--t:#e8eef3;--m:#9aa8b4;--b:#33414d;--p:#5aa8f5;--ok:#4cc38a;--wa:#f0a63c;--er:#ff7b72;--gr:#8996a1}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--t)}
+main{max-width:960px;margin:0 auto;padding:12px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:14px;margin-bottom:12px}
+h1{font-size:22px;margin:4px 0 12px}h2{font-size:18px;margin:0 0 8px}h3{font-size:15px;margin:12px 0 6px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--c);border:1px solid var(--b);border-radius:8px;padding:10px 14px;cursor:pointer;min-height:44px}
+button:hover:not(:disabled){border-color:var(--p)}button:disabled{opacity:.4;cursor:not-allowed}
+button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}button.er{background:var(--er);color:#fff;border-color:var(--er)}button.pr{background:var(--p);color:#fff;border-color:var(--p)}
+input,select,textarea{background:var(--c);border:1px solid var(--b);border-radius:8px;padding:9px;width:100%}
+textarea{min-height:70px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.row>*{flex:1 1 auto}.row>.fix{flex:0 0 auto}
+.users{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.users button{text-align:left;padding:14px}
+.bar{height:8px;background:var(--b);border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ok)}
+.it{display:block;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px}
+.m{color:var(--m)}small{font-size:13px}
+.badge{display:inline-block;border-radius:12px;padding:2px 10px;font-size:13px;color:#fff;white-space:nowrap}
+.b0{background:var(--gr)}.b1{background:var(--er)}.b2{background:var(--p)}.b3{background:var(--wa)}.b4{background:var(--ok)}.b5{background:#7a3e9d}
+.sp{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px;border-bottom:1px solid var(--b);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+tr.tot td{font-weight:700}
+label.q{display:block;font-weight:600;margin:12px 0 4px}
+a{color:var(--p)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:10px 12px}.kpi b{display:block;font-size:26px}
+.hb{display:grid;grid-template-columns:minmax(110px,260px) 1fr minmax(84px,auto);gap:8px;align-items:center;margin-bottom:6px;font-size:14px}.hb .bar{margin:0}.hb b{text-align:right}
+.scroll{overflow-x:auto}summary{cursor:pointer;padding:8px 0}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:14px}@media(max-width:560px){.info{grid-template-columns:1fr}}
+.info span{color:var(--m)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}@media(max-width:560px){.g2{grid-template-columns:1fr}}
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
+.dlg{background:var(--c);border-radius:12px;padding:22px;max-width:440px;width:100%}.dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.who{position:sticky;top:0;z-index:5;background:var(--p);color:#fff;border-radius:8px;padding:6px 12px;margin-bottom:10px;font-size:14px}
+.pcol{text-align:left}
+.top{position:sticky;top:0;z-index:20;background:var(--p);color:#fff;padding:8px 12px}
+.top .in{max-width:960px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:relative}
+.top a{color:#fff;font-weight:700;font-size:18px;text-decoration:none;cursor:pointer;flex:0 0 auto}
+.top input{flex:1 1 260px;border:0;color:#1b2733;background:#fff}
+#gr{position:absolute;top:100%;left:0;right:0;margin-top:6px;background:var(--c);color:var(--t);border:1px solid var(--b);border-radius:10px;box-shadow:0 8px 24px #0004;max-height:70vh;overflow:auto}
+#gr button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--b);border-radius:0;background:transparent}
+#gr button:hover{background:var(--bg)}#gr p{margin:0;padding:12px}
+</style></head><body><header class="top"><div class="in"><a onclick="goHome()">Llamados de postulación PACE</a><input id="gs" type="search" autocomplete="off" placeholder="🔍 Buscar por RUT o nombre…" oninput="gsearch()"><div id="gr" hidden></div></div></header><main id="app"></main><div id="layer"></div>
+<script>
+let STUDENTS=[];
+const LISTS={"contacto": ["CONTESTA", "NO CONTESTA", "PENDIENTE DE CONTACTAR"], "canal": ["ATENCIÓN PRESENCIAL", "CORREO ELECTRÓNICO", "TELEFÓNICO", "WHATSAPP"], "estado": ["EN PROCESO", "FINALIZADA", "NO POSTULARÁ A LA UNIVERSIDAD"], "motivo": ["AÑO SABÁTICO", "DIFICULTADES FAMILIARES", "EMBARAZO", "FUERZAS ARMADAS Y DE ORDEN", "MATRÍCULADO EN IP-CFT", "MOTIVOS ECONÓMICOS", "NO RINDE PAES 2024", "OTRAS (OBSERVACIONES)", "POSTULANDO A IP-CFT", "PRÁCTICA TÉCNICO NIVEL MEDIO", "PREUNIVERSITARIO", "PROBLEMAS DE SALUD", "RENDIRÁ PAES 2025", "SERVICIO MILITAR", "TRABAJARÁ"], "prof": ["ALEJANDRA SUAZO", "ARACELY MANCILLA", "BARBARA BORQUEZ", "CAMILA RAULD", "CAMILA TOLEDO", "CESIA CAYUÑIR", "CRISTOPHER REY", "DIEGO ALMONACID", "FERNANDA ROA", "FRANCHESCA FUENTES", "FRANCISCA FLORES", "FRANCO CARO", "JAVIER MONTIEL", "JAVIERA MONTIEL", "JAVIERA NEGRON", "JAVIERA NEGRÓN", "JOHANNA MARTINEZ", "JOSE COLIHUINCA", "JOSELYNE PÉREZ", "JULISSA SUAZO", "LAURA FRIAS", "LAURA FRÍAS", "LIZA PERANCHIGUAY", "MATIAS ZARATE", "NOEMÍ OJEDA", "PAMELA NAVARRO", "PAOLA CARRILLO", "PASCUALA ÁLVAREZ", "PIA BURGOS", "RODRIGO CORRALES", "SOFIA FLORIN", "SOLMAIRA VENEGAS", "STEPHANIA SEGOVIA", "TATIANA MOLINA"], "carrera": ["ADMINISTRACIÓN DE EMPRESAS DE TURISMO  (VAL)", "ADMINISTRACIÓN PÚBLICA  (VAL)", "AGRONOMÍA  (VAL)", "ANTROPOLOGÍA  (VAL)", "ARQUITECTURA  (VAL)", "ARTES MUSICALES Y SONORAS  (VAL)", "AUDITORÍA  (VAL)", "BIOLOGÍA  (VAL)", "BIOLOGÍA MARINA  (VAL)", "BIOQUÍMICA  (VAL)", "CREACIÓN AUDIOVISUAL  (VAL)", "DERECHO  (VAL)", "DISEÑO  (VAL)", "ENFERMERÍA  (VAL)", "GEOLOGÍA  (VAL)", "INGENIERÍA COMERCIAL  (VAL)", "INGENIERÍA EN CONSERVACIÓN DE RECURSOS NATURALES- INGENIERÍA FORESTAL  (VAL)", "INTERPRETACIÓN MUSICAL (CONSERVATORIO DE MÚSICA)  (VAL)", "KINESIOLOGÍA  (VAL)", "LICENCIATURA EN ARTES VISUALES  (VAL)", "LICENCIATURA EN CIENCIAS CON MENCIÓN EN: BIOLOGÍA, FISICA, QUÍMICA Y MATEMÁTICAS  (VAL)", "MEDICINA  (VAL)", "MEDICINA VETERINARIA  (VAL)", "OBSTETRICIA Y PUERICULTURA  (VAL)", "ODONTOLOGÍA  (VAL)", "OTROS", "PEDAGOGÍA EN COMUNICACIÓN EN LENGUA INGLESA  (VAL)", "PEDAGOGÍA EN EDUCACIÓN FÍSICA, DEPORTES Y RECREACIÓN  (VAL)", "PEDAGOGÍA EN HISTORIA Y CIENCIAS SOCIALES  (VAL)", "PEDAGOGÍA EN LENGUAJE Y COMUNICACIÓN  (VAL)", "PEDAGOGÍA EN EDUCACIÓN PARVULARIA  (VAL)", "PERIODISMO  (VAL)", "PSICOLOGÍA  (VAL)", "QUÍMICA  (VAL)", "QUÍMICA Y FARMACIA  (VAL)", "TECNOLOGÍA MÉDICA  (VAL)", "TERAPIA OCUPACIONAL  (VAL)", "INGENIERÍA PLAN COMÚN  (VAL)", "INGENIERÍA CIVIL ACÚSTICA  (VAL)", "INGENIERÍA CIVIL ELECTRÓNICA  (VAL)", "INGENIERÍA CIVIL INDUSTRIAL  (VAL)", "INGENIERÍA CIVIL EN INFORMÁTICA  (VAL)", "INGENIERÍA CIVIL EN OBRAS CIVILES  (VAL)", "INGENIERÍA CIVIL MECÁNICA  (VAL)", "INGENIERÍA EN CONSTRUCCIÓN  (VAL)", "INGENIERÍA NAVAL   (VAL)", "ADMINISTRACIÓN PÚBLICA (PM)", "ARQUEOLOGÍA (PM)", "DERECHO  (PM)", "ENFERMERÍA (PM)", "FONOAUDIOLOGÍA (PM)", "INGENIERÍA AMBIENTAL (PM)", "INGENIERÍA CIVIL INDUSTRIAL (PM)", "INGENIERÍA COMERCIAL (PM)", "INGENIERÍA EN INFORMACIÓN Y CONTROL DE GESTIÓN (PM)", "PSICOLOGÍA (PM)", "PEDAGOGÍA EN EDUCACIÓN BÁSICA CON MENCIONES (PM)", "PEDAGOGÍA EN EDUCACIÓN DIFERENCIAL CON MENCIÓN (PM)", "PEDAGOGÍA EN EDUCACIÓN PARVULARIA (PM)", "PEDAGOGÍA EN MATEMÁTICAS (PM)", "TECNOLOGÍA MÉDICA (PM)", "TERAPIA OCUPACIONAL (PM)", "TRABAJO SOCIAL (PM)"], "ies": ["PONTIFICIA UNIVERSIDAD CATÓLICA DE CHILE: PUC", "PONTIFICIA UNIVERSIDAD CATÓLICA DE VALPARAÍSO: PUCV", "UNIVERSIDAD ACADEMIA DE HUMANISMO CRISTIANO: UAHC", "UNIVERSIDAD ADOLFO IBÁÑEZ: UAI", "UNIVERSIDAD ADVENTISTA DE CHILE: UNACH", "UNIVERSIDAD ALBERTO HURTADO: UAH", "UNIVERSIDAD ANDRÉS BELLO: UNAB", "UNIVERSIDAD ARTURO PRAT: UNAP", "UNIVERSIDAD AUSTRAL DE CHILE: UACH", "UNIVERSIDAD AUTÓNOMA DE CHILE: UA", "UNIVERSIDAD BERNARDO O'HIGGINS: UBO", "UNIVERSIDAD CATÓLICA DE LA SANTÍSIMA CONCEPCIÓN: UCSC", "UNIVERSIDAD CATÓLICA DE TEMUCO: UCT", "UNIVERSIDAD CATÓLICA DEL MAULE: UCM", "UNIVERSIDAD CATÓLICA DEL NORTE: UCN", "UNIVERSIDAD CATÓLICA SILVA HENRÍQUEZ: UCSH", "UNIVERSIDAD CENTRAL: UCEN", "UNIVERSIDAD DE ANTOFAGASTA: UA", "UNIVERSIDAD DE ATACAMA: UDA", "UNIVERSIDAD DE AYSÉN: UAYSEN", "UNIVERSIDAD DE CHILE: UCHILE", "UNIVERSIDAD DE CONCEPCIÓN: UDEC", "UNIVERSIDAD DE LA FRONTERA: UFRO", "UNIVERSIDAD DE LA SERENA: ULS", "UNIVERSIDAD DE LAS AMÉRICAS: UDLA", "UNIVERSIDAD DE LOS ANDES: UANDES", "UNIVERSIDAD DE LOS LAGOS: ULAGOS", "UNIVERSIDAD DE MAGALLANES: UMAG", "UNIVERSIDAD DE O'HIGGINS: UOH", "UNIVERSIDAD DE PLAYA ANCHA: UPLA", "UNIVERSIDAD DE SANTIAGO DE CHILE: USACH", "UNIVERSIDAD DE TALCA: UTALCA", "UNIVERSIDAD DE TARAPACÁ: UTA", "UNIVERSIDAD DE VALPARAÍSO: UV", "UNIVERSIDAD DEL BÍO BÍO: UBB", "UNIVERSIDAD DEL DESARROLLO: UDD", "UNIVERSIDAD DIEGO PORTALES: UDP", "UNIVERSIDAD FINIS TERRAE: UFT", "UNIVERSIDAD GABRIELA MISTRAL: UGM", "UNIVERSIDAD MAYOR: UMAYOR", "UNIVERSIDAD METROPOLITANA DE CIENCIAS DE LA EDUCACIÓN: UMCE", "UNIVERSIDAD SAN SEBASTIÁN: USS", "UNIVERSIDAD SANTO TOMÁS: UST", "UNIVERSIDAD TÉCNICA FEDERICO SANTA MARÍA: USM", "UNIVERSIDAD TECNOLÓGICA METROPOLITANA: UTEM", "OTROS"]};
+let USERS=[];
+const KEY='pace_llamados_v2';
+let S={recs:{},user:null};
+try{S.user=localStorage.getItem('pace_user')||null}catch(e){}
+let V={view:'home',id:null,q:'',f:''};
+const save=()=>{try{S.user?localStorage.setItem('pace_user',S.user):localStorage.removeItem('pace_user')}catch(e){}};
+let ix={};const $=id=>ix[id];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toUpperCase();
+const pc=(a,b)=>b?Math.round(a*100/b):0;
+const rec=id=>S.recs[id]||{};
+const est=v=>{const n=norm(v);return n.startsWith('FINALIZ')?'F':n.startsWith('EN PROC')?'P':n.startsWith('NO POST')?'N':''};
+const si=v=>norm(v)==='SI';
+const isCont=r=>norm(r.contacto)==='CONTESTA';
+const ST=['Pendiente','No contesta','Contactado','En proceso','Finalizada','No postulará'];
+function status(id){const r=rec(id),e=est(r.estado);if(e)return{F:'Finalizada',P:'En proceso',N:'No postulará'}[e];if(isCont(r))return'Contactado';if(norm(r.contacto)==='NO CONTESTA')return'No contesta';return'Pendiente'}
+const bc=k=>'b'+ST.indexOf(k);
+const go=(v,id)=>{V.view=v;if(id!==undefined)V.id=id;render();scrollTo(0,0)};
+const mine=()=>STUDENTS.filter(s=>s.u===S.user);
+const rutS=s=>s.d?esc(s.run)+'-'+esc(s.d):'sin RUN en la planilla';
+const nombre=s=>(s.no+' '+s.ap).trim();
+const stats=l=>{const c={tot:l.length,g:0};ST.forEach(k=>c[k]=0);l.forEach(s=>{const k=status(s.i);c[k]++;if(k!=='Pendiente')c.g++});c.pct=pc(c.g,c.tot);return c};
+function agg(list){const a={n:list.length,cont:0,hab:0,F:0,P:0,N:0,noHab:0,contHab:0,u1:0,u2:0};
+ for(const s of list){const r=rec(s.i),c=isCont(r),h=si(r.hab),e=est(r.estado);if(c)a.cont++;
+  if(h){a.hab++;if(c)a.contHab++;if(e)a[e]++;if(e==='F'||e==='P'){if(/AUSTRAL/.test(norm(r.i1)))a.u1++;if(/AUSTRAL/.test(norm(r.i2)))a.u2++}}else if(c)a.noHab++}
+ return a}
+const group=(l,f)=>{const g={};for(const x of l)(g[f(x)]??=[]).push(x);return g};
+let render=()=>{document.getElementById('app').innerHTML=({home,list,ficha,resumen,estad}[V.view])()};
+
+// ---------- inicio: elegir quién llama ----------
+function home(){return`<h1>Llamados de postulación PACE</h1><div class="card"><h2>¿Quién eres?</h2><div class="users">${USERS.map(u=>{const L=STUDENTS.filter(s=>s.u===u),st=stats(L);return`<button data-u="${esc(u)}" onclick="pick(this.dataset.u)"><b>${esc(u)}</b><br><small>${esc(L[0].cp)} · ${esc([...new Set(L.map(s=>s.rg))].join(' · '))}<br>${st.tot} estudiantes · ${st.pct}% gestionado</small><div class="bar"><i style="width:${st.pct}%"></i></div></button>`}).join('')}</div></div><div class="row"><button onclick="go('resumen')">📊 Resumen general / consolidar</button><button onclick="go('estad')">📈 Estadísticas</button></div>`}
+function goHome(){const i=document.getElementById('gs');i.value='';document.getElementById('gr').hidden=true;document.getElementById('layer').innerHTML='';go('home')}
+function gsearch(){const box=document.getElementById('gr'),q=document.getElementById('gs').value;const toks=norm(q).split(' ').filter(Boolean),rt=q.replace(/[.\-\s]/g,'').toUpperCase();
+ if(norm(q).length<2){box.hidden=true;return}
+ const isRut=/^[0-9]{3,}K?$/.test(rt);
+ const m=STUDENTS.filter(s=>isRut?(s.run+s.d).toUpperCase().startsWith(rt)||s.run.startsWith(rt):toks.every(t=>norm(nombre(s)).includes(t)));
+ box.hidden=false;box.innerHTML=m.length?m.slice(0,10).map(s=>{const k=status(s.i);return`<button onclick="openS('${s.i}')"><div class="sp"><b>${esc(nombre(s))}</b><span class="badge ${bc(k)}">${k}</span></div><small class="m">RUN ${rutS(s)} · ${esc(s.ee)} · asignado a <b>${esc(s.u)}</b></small></button>`}).join('')+(m.length>10?`<p class="m"><small>${m.length-10} coincidencias más: sigue escribiendo para acotar.</small></p>`:''):'<p class="m">Sin coincidencias.</p>'}
+function openS(id){const s=$(id);document.getElementById('gr').hidden=true;document.getElementById('gs').value='';
+ if(S.user===s.u)return go('ficha',id);
+ document.getElementById('layer').innerHTML=`<div class="modal"><div class="dlg"><h2>⚠ Estás ingresando como<br>${esc(s.u)}</h2><p><b>${esc(nombre(s))}</b> está asignado/a a <b>${esc(s.u)}</b>. Lo que registres quedará a nombre de esa persona.</p><div class="acts"><button onclick="document.getElementById('layer').innerHTML=''">Cancelar</button><button class="ok" onclick="openOk()">Sí, soy yo — abrir</button></div></div></div>`;_po=s}
+let _po=null;function openOk(){document.getElementById('layer').innerHTML='';S.user=_po.u;save();V.q='';V.f='';go('ficha',_po.i)}
+document.addEventListener('click',e=>{if(!e.target.closest('.top'))document.getElementById('gr').hidden=true});
+function pick(u){const n=STUDENTS.filter(s=>s.u===u).length;
+ document.getElementById('layer').innerHTML=`<div class="modal"><div class="dlg"><h2>⚠ Estás ingresando como<br>${esc(u)}</h2><p>Tienes <b>${n}</b> estudiantes asignados. Todo lo que registres quedará a nombre de <b>${esc(u)}</b>.</p><p class="m"><small>Si no eres esta persona, cancela y elige tu nombre.</small></p><div class="acts"><button onclick="document.getElementById('layer').innerHTML=''">Cancelar</button><button class="ok" onclick="enter(${JSON.stringify(u).replace(/"/g,'&quot;')})">Sí, soy yo — ingresar</button></div></div></div>`}
+function enter(u){document.getElementById('layer').innerHTML='';S.user=u;V.q='';V.f='';save();go('list')}
+
+// ---------- lista de estudiantes de la persona ----------
+function filtered(){const q=norm(V.q);return mine().filter(s=>(!V.f||status(s.i)===V.f)&&(!q||norm(nombre(s)+' '+s.run+'-'+s.d+' '+s.ee+' '+s.cm+' '+s.tel).includes(q))).sort((a,b)=>nombre(a).localeCompare(nombre(b),'es'))}
+function list(){const st=stats(mine()),L=filtered();return`<div class="row"><button class="fix" onclick="go('home')">← Cambiar usuario</button><button class="fix pr" onclick="nuevoEst()">➕ Nuevo estudiante</button><button class="fix" onclick="go('resumen')">📊 Resumen</button><button class="fix" onclick="go('estad')">📈 Estadísticas</button></div><h1>${esc(S.user)}</h1>
+<div class="card"><b>Avance: ${st.g} de ${st.tot} gestionados (${st.pct}%)</b><div class="bar"><i style="width:${st.pct}%"></i></div><small>${ST.map(k=>k+': '+st[k]).join(' · ')}</small>
+<div class="row" style="margin-top:10px"><input id="q" placeholder="Buscar nombre, RUN, colegio, comuna, teléfono…" value="${esc(V.q)}" oninput="V.q=this.value;relist()"></div>
+</div><div id="lst">${items(L)}</div>`}
+function items(L){return L.length?L.slice(0,300).map(s=>{const k=status(s.i);return`<button class="it card" onclick="go('ficha','${s.i}')"><div class="sp"><b>${esc(nombre(s))}</b><span class="badge ${bc(k)}">${k}</span></div><small>${esc(s.ee)} · ${esc(s.cm)} · ${esc(s.tel||s.te||'sin teléfono')}</small></button>`}).join('')+(L.length>300?`<p class="m">Mostrando 300 de ${L.length}. Usa el buscador o los filtros.</p>`:''):'<p class="m">Sin resultados.</p>'}
+function relist(){document.getElementById('lst').innerHTML=items(filtered())}
+
+// ---------- ficha del estudiante + preguntas ----------
+function nav(s){const L=filtered(),i=L.findIndex(x=>x.i===s.i),pv=i>0?L[i-1]:null,nx=i>=0&&i<L.length-1?L[i+1]:null;
+ return`<div class="row"><button class="fix" onclick="go('list')">☰ Lista</button><button ${pv?'':'disabled'} onclick="go('ficha','${pv?pv.i:''}')">← Anterior</button><button ${nx?'':'disabled'} onclick="go('ficha','${nx?nx.i:''}')">Siguiente →</button></div>`}
+const opts=(a,v,b='— seleccionar —')=>`<option value="">${b}</option>`+a.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+const tl=n=>{if(!n)return'<span style="color:var(--er)">—</span>';const d=String(n).split(/[\/,;\-–]|\sy\s/)[0].replace(/\D/g,'');return d?`<a href="tel:${esc(d)}" style="font-weight:700">${esc(n)}</a> · <a href="https://wa.me/56${esc(d)}" target="_blank" rel="noopener">WhatsApp</a>`:`<b>${esc(n)}</b>`};
+function ficha(){const s=$(V.id),r=rec(s.i),k=status(s.i),now=new Date(),p=n=>String(n).padStart(2,'0');
+ const f=(id,l,h)=>`<div id="q_${id}"><label class="q">${l}</label>${h}</div>`;
+ const sel=(id,l,a,d)=>f(id,l,`<select data-f="${id}">${opts(a,r[id]??d??'')}</select>`);
+ const P=USERS;
+ return nav(s)+`<div class="who">Registrando como <b>${esc(S.user)}</b></div>
+<div class="card"><div class="sp"><h1 style="margin:0">${esc(nombre(s))}</h1><span class="badge ${bc(k)}">${k}</span></div>
+<div class="info" style="margin-top:8px"><div><span>RUN:</span> <b>${rutS(s)}</b></div><div><span>Región / comuna:</span> ${esc(s.rg)} · ${esc(s.cm)}</div><div><span>Colegio:</span> ${esc(s.ee)} (${esc(s.rb)})</div><div><span>% notas:</span> ${esc(s.nt||'—')}</div>${s.cu?`<div><span>Curso:</span> ${esc(s.cu)}</div>`:''}<div><span>Componente:</span> ${esc(s.cp)}</div>
+<div><span>Celular estudiante:</span> ${tl(s.tel)}</div><div><span>Celular emergencia:</span> ${tl(s.te)}</div><div><span>Contacto emergencia:</span> ${esc(s.cn||'—')}</div><div><span>Correo:</span> ${esc(s.em||'—')}</div><div><span>Inscribe PAES:</span> ${esc(s.pa||'—')}</div><div><span>FUAS completo:</span> ${esc(s.fu||'—')}</div><div><span>NEE:</span> ${esc(s.ne||'—')}</div></div></div>
+<div class="card"><h2>Contacto</h2><div class="g2">
+ ${sel('inicia','Profesional que inicia el contacto',P,S.user)}${sel('canal','Canal de atención',LISTS.canal)}${sel('contacto','Estado del contacto',LISTS.contacto)}
+ ${f('fecha','Fecha (DD-MM-AÑO)',`<input data-f="fecha" value="${esc(r.fecha||p(now.getDate())+'-'+p(now.getMonth()+1)+'-'+now.getFullYear())}">`)}${f('hora','Hora (HH:MM)',`<input data-f="hora" value="${esc(r.hora||p(now.getHours())+':'+p(now.getMinutes()))}">`)}
+ ${sel('hab','¿Habilitado?',['SI','NO'])}${sel('paes','¿Rinde PAES?',['SI','NO'])}</div></div>
+<div class="card" id="prefs"><h2>Preferencias de postulación</h2>${[1,2,3].map(i=>`<div class="g2">${sel('c'+i,'Carrera preferencia '+i,LISTS.carrera)}${sel('i'+i,'IES preferencia '+i,LISTS.ies)}</div>`).join('')}</div>
+<div class="card"><h2>Cierre</h2><div class="g2">${sel('finaliza','Profesional que finaliza el contacto',P,S.user)}${sel('estado','Estado de postulación',LISTS.estado)}</div>
+ <div id="qm">${sel('motivo','En caso de no postular, indicar por qué',LISTS.motivo)}</div>${f('obs','Observaciones',`<textarea data-f="obs">${esc(r.obs||'')}</textarea>`)}
+ <div class="row" style="margin-top:12px"><button class="pr" onclick="saveF('${s.i}',0)">Guardar</button><button class="ok" onclick="saveF('${s.i}',1)">Guardar y siguiente</button></div></div>`+nav(s)}
+function tgl(){const v=k=>(document.querySelector(`[data-f=${k}]`)||{}).value;const a=document.getElementById('prefs'),b=document.getElementById('qm');if(a)a.style.display=si(v('hab'))?'':'none';if(b)b.style.display=est(v('estado'))==='N'?'':'none'}
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.f)tgl()});
+const _r=render;render=()=>{_r();tgl()};
+async function saveF(id,next){const o={};document.querySelectorAll('[data-f]').forEach(e=>o[e.dataset.f]=e.value.trim());
+ if(!si(o.hab))['c1','i1','c2','i2','c3','i3'].forEach(k=>o[k]='');if(est(o.estado)!=='N')o.motivo='';
+ if(si(o.hab)&&!o.estado&&!confirm('Marcaste HABILITADO pero no el estado de postulación. ¿Guardar igual?'))return;
+ o.by=S.user;o.upd=Date.now();
+  const{error}=await sb.rpc('ll_guardar',{codigo:CODIGO,p_id:+id,p_rec:o});
+  if(error){alert('NO se guardó en Supabase: '+error.message+'. Reintenta.');return}
+  S.recs[id]=o;
+ if(!next){alert('Guardado');return render()}
+ const L=filtered(),i=L.findIndex(x=>x.i===id);const nx=L.slice(i+1).find(x=>status(x.i)==='Pendiente')||L[i+1];nx?go('ficha',nx.i):go('list')}
+
+// ---------- resumen / consolidar ----------
+function resumen(){const T=stats(STUDENTS);
+ return`<div class="row"><button class="fix" onclick="go(S.user?'list':'home')">← Volver</button><button class="fix" onclick="go('estad')">📈 Estadísticas</button></div><h1>📊 Resumen general</h1>
+<div class="kpis"><div class="kpi"><b>${T.tot}</b><small>estudiantes</small></div><div class="kpi"><b>${T.pct}%</b><small>gestionado (${T.g})</small></div>${ST.slice(1).map(k=>`<div class="kpi"><b>${T[k]}</b><small>${k}</small></div>`).join('')}</div>
+<div class="card scroll"><h2>Por persona</h2><table><tr><th>Persona</th><th>Asignados</th>${ST.map(k=>`<th>${k}</th>`).join('')}<th>Avance</th></tr>${USERS.map(u=>{const st=stats(STUDENTS.filter(s=>s.u===u));return`<tr><td>${esc(u)}</td><td>${st.tot}</td>${ST.map(k=>`<td>${st[k]}</td>`).join('')}<td>${st.pct}%</td></tr>`}).join('')}</table>
+<p class="m"><small>Refleja lo registrado en este navegador más lo importado.</small></p></div>
+<div class="card"><h2>📥 Cargar Excel de actualización</h2><p>Sube el Excel con los datos nuevos (mismas columnas que la planilla original). Se compara por RUN y verás qué cambia antes de guardar.</p><input type="file" accept=".xlsx,.xls,.csv" onchange="leerExcel(this.files[0])"><div id="imp" style="margin-top:10px"></div><div class="row" style="margin-top:10px"><button onclick="descargarBase()">⬇ Base completa y llamados (.xlsx)</button></div></div>
+<div class="card"><h2>Consolidar</h2><p>Cada persona descarga «Mis resultados (CSV)». Aquí se importan los CSV de todos: si un estudiante aparece en varios, se conserva el registro modificado más recientemente.</p><input type="file" accept=".csv" multiple onchange="importar(this.files)"><div class="row" style="margin-top:10px"><button onclick="exportCSV()">⬇ Todo (CSV Excel)</button></div><p id="msg"></p></div>`}
+
+// ---------- estadísticas ----------
+let FR='';
+const barra=(l,v,max,t)=>`<div class="hb"><span>${esc(l)}</span><div class="bar"><i style="width:${max?v*100/max:0}%"></i></div><b>${t}</b></div>`;
+const count=(l,f)=>{const g={};for(const s of l){const k=f(s);if(k)g[k]=(g[k]||0)+1}return Object.entries(g).sort((a,b)=>b[1]-a[1])};
+const bars=(rows,tot)=>rows.length?rows.slice(0,12).map(([k,v])=>barra(k,v,rows[0][1],`${v} <small class="m">${pc(v,tot)}%</small>`)).join(''):'<p class="m">Aún no hay datos.</p>';
+const TH=n=>`<tr><th>${n}</th><th>Total</th><th>Contactados</th><th>% contact.</th><th>Habilitados</th><th>Cont. no hab.</th><th>Finalizada</th><th>En proceso</th><th>No postulará</th><th>% fin.</th><th>UACH IES 1</th><th>UACH IES 2</th></tr>`;
+const TR=(n,a,t)=>`<tr class="${t?'tot':''}"><td>${esc(n)}</td><td>${a.n}</td><td>${a.cont}</td><td>${pc(a.cont,a.n)}%</td><td>${a.hab}</td><td>${a.noHab}</td><td>${a.F}</td><td>${a.P}</td><td>${a.N}</td><td>${pc(a.F,a.hab)}%</td><td>${a.u1}${a.hab?` (${pc(a.u1,a.hab)}%)`:''}</td><td>${a.u2}${a.hab?` (${pc(a.u2,a.hab)}%)`:''}</td></tr>`;
+function estad(){const regs=[...new Set(STUDENTS.map(s=>s.rg))].sort(),L=STUDENTS.filter(s=>!FR||s.rg===FR),A=agg(L);
+ const rs=L.filter(s=>Object.keys(rec(s.i)).length),fp=rs.filter(s=>['F','P'].includes(est(rec(s.i).estado)));
+ const byReg=group(STUDENTS,s=>s.rg);
+ return`<div class="row"><button class="fix" onclick="go(S.user?'list':'home')">← Volver</button><select onchange="FR=this.value;render()"><option value="">Todas las regiones</option>${regs.map(r=>`<option ${FR===r?'selected':''}>${r}</option>`).join('')}</select></div><h1>📈 Estadísticas</h1>
+<div class="kpis"><div class="kpi"><b>${A.n}</b><small>estudiantes</small></div><div class="kpi"><b>${A.cont}</b><small>contactados (${pc(A.cont,A.n)}%)</small></div><div class="kpi"><b>${A.hab}</b><small>habilitados</small></div><div class="kpi"><b>${A.F}</b><small>finalizada (${pc(A.F,A.hab)}%)</small></div><div class="kpi"><b>${A.P}</b><small>en proceso</small></div><div class="kpi"><b>${A.N}</b><small>no postulará (${pc(A.N,A.hab)}%)</small></div><div class="kpi"><b>${A.u1}</b><small>UACH IES 1</small></div><div class="kpi"><b>${A.u2}</b><small>UACH IES 2</small></div></div>
+<div class="card scroll"><h2>Por región</h2><table>${TH('Región')}${regs.map(r=>TR(r,agg(byReg[r]),1)).join('')}</table></div>
+${regs.filter(r=>!FR||r===FR).map(r=>{const g=group(byReg[r],s=>s.u);return`<div class="card scroll"><h2>${esc(r)} · quién llama</h2><table>${TH('Quien llama')}${Object.keys(g).sort().map(w=>TR(w,agg(g[w]))).join('')}${TR('TOTAL',agg(byReg[r]),1)}</table></div>`}).join('')}
+<div class="card"><h2>Motivos de no postular</h2>${bars(count(rs.filter(s=>est(rec(s.i).estado)==='N'),s=>rec(s.i).motivo||'(sin motivo)'),A.N)}</div>
+<div class="card"><h2>Canal de atención</h2>${bars(count(rs,s=>rec(s.i).canal),rs.length)}</div>
+<div class="card"><h2>IES preferencia 1 (finalizada + en proceso)</h2>${bars(count(fp,s=>rec(s.i).i1),fp.length)}</div>
+<div class="card"><h2>Carrera preferencia 1</h2>${bars(count(fp,s=>rec(s.i).c1),fp.length)}</div>
+<div class="card"><h2>Calidad de datos</h2><p class="m"><small>Estudiantes sin ningún teléfono: ${L.filter(s=>!s.tel&&!s.te).length} de ${L.length}.</small></p></div>`}
+
+// ---------- CSV (compatible con Excel) ----------
+function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;a.click()}
+const RESP='Respaldo (no editar)';
+const RL=[['inicia','Profesional que inicia el contacto'],['canal','Canal de atención'],['contacto','Estado del contacto'],['fecha','Fecha'],['hora','Hora'],['hab','Habilitado'],['paes','Rinde PAES'],['c1','Carrera preferencia 1'],['i1','IES preferencia 1'],['c2','Carrera preferencia 2'],['i2','IES preferencia 2'],['c3','Carrera preferencia 3'],['i3','IES preferencia 3'],['finaliza','Profesional que finaliza el contacto'],['estado','Estado de postulación'],['motivo','Motivo no postula'],['obs','Observaciones']];
+function exportCSV(u){const H=['Profesional asignado','Región','Comuna','Colegio','RBD','RUN','DV','Nombres','Apellidos','Celular estudiante','Correo','Celular emergencia','Contacto emergencia','Inscribe PAES','FUAS completo','NEE','Estado',...RL.map(x=>x[1]),RESP];
+ const q=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};const out=[H.map(q).join(';')];
+ STUDENTS.filter(s=>!u||s.u===u).forEach(s=>{const r=rec(s.i);out.push([s.u,s.rg,s.cm,s.ee,s.rb,s.run,s.d,s.no,s.ap,s.tel,s.em,s.te,s.cn,s.pa,s.fu,s.ne,status(s.i),...RL.map(x=>r[x[0]]||''),S.recs[s.i]?JSON.stringify({id:s.i,rec:S.recs[s.i]}):''].map(q).join(';'))});
+ dl(`resultados_llamados_${(u||'todos').replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.csv`,'\ufeff'+out.join('\r\n'))}
+function parseCSV(s){const R=[];let r=[],c='',q=0;for(let i=0;i<s.length;i++){const h=s[i];if(q){if(h==='"'){if(s[i+1]==='"'){c+='"';i++}else q=0}else c+=h}else if(h==='"')q=1;else if(h===';'){r.push(c);c=''}else if(h==='\n'){r.push(c);R.push(r);r=[];c=''}else if(h!=='\r')c+=h}if(c||r.length){r.push(c);R.push(r)}return R}
+async function importar(files){let n=0,u=0,bad=[];for(const f of files){try{const R=parseCSV((await f.text()).replace(/^\ufeff/,'')),k=R[0].indexOf(RESP);if(k<0)throw 0;
+ for(const row of R.slice(1)){if(!row[k])continue;const o=JSON.parse(row[k]);if(!ix[o.id])continue;n++;const c=S.recs[o.id];if(!c||(o.rec.upd||0)>(c.upd||0)){S.recs[o.id]=o.rec;u++;sb.rpc('ll_guardar',{codigo:CODIGO,p_id:+o.id,p_rec:o.rec})}}}catch(e){bad.push(f.name)}}
+ save();document.getElementById('msg').textContent=`Leídos ${n} registros, ${u} nuevos o más recientes.`+(bad.length?' No se pudo leer: '+bad.join(', '):'');}
+// ---------- Supabase ----------
+const CODIGO=new URLSearchParams(location.hash.slice(1)).get('c')||sessionStorage.getItem('c')||'';
+if(CODIGO)sessionStorage.setItem('c',CODIGO);history.replaceState(null,'',location.pathname);
+const sb=supabase.createClient('https://braadskpybkxvolihnmy.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJyYWFkc2tweWJreHZvbGlobm15Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1ODE2ODgsImV4cCI6MjExNDE1NzY4OH0.X-yXYDDfFPvyKRbWoytXJwnYXNBY1qdPso23vngRp-Q');
+// los datos se muestran EXACTAMENTE como están en la base (sin limpiar); raw = fila original
+const mapS=r=>({i:String(r.id),run:r.run||'',d:r.dv||'',rg:r.region||'(sin región)',cm:r.comuna||'',ee:r.ee||'',rb:r.rbd||'',cu:r.curso||'',nt:r.pct_notas||'',
+  no:r.nombres||'',ap:r.apellidos||'',tel:r.celular_estudiante||'',em:r.correo_estudiante||'',te:r.celular_emergencia||'',
+  cn:r.contacto_emergencia||'',pa:r.inscribe_paes||'',fu:r.fuas_completo||'',ne:r.nee||'',u:r.llamador,cp:r.componente||'',raw:r});
+async function pages(fn,args){const out=[];for(let f=0;;f+=1000){const{data,error}=await sb.rpc(fn,args).range(f,f+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
+function setStudents(rows){STUDENTS=rows.filter(r=>r.llamador).map(mapS);ix={};STUDENTS.forEach(s=>ix[s.i]=s);
+  USERS=[...new Set(STUDENTS.map(s=>s.u))].sort((a,b)=>a.localeCompare(b,'es'))}
+async function cargarRecs(){const rows=await pages('ll_listar',{codigo:CODIGO});const m={};rows.forEach(r=>m[r.estudiante_id]=r.rec);S.recs=m}
+async function boot(){
+  const app=document.getElementById('app');
+  if(!CODIGO){app.innerHTML='<div class="card"><h2>Falta el código de acceso</h2><p>Abre este archivo con el enlace completo (termina en #c=…).</p></div>';return}
+  app.innerHTML='<div class="card">Cargando desde Supabase…</div>';
+  try{setStudents(await pages('est_listar',{codigo:CODIGO}));await cargarRecs()}
+  catch(e){sessionStorage.removeItem('c');app.innerHTML='<div class="card"><h2>No se pudo cargar</h2><p>'+esc(e.message||e)+'</p><p class="m">Si dice «codigo invalido», pide el enlace vigente.</p></div>';return}
+  if(S.user&&!USERS.includes(S.user)){S.user=null;save()}
+  render();
+  setInterval(async()=>{ // otros profesionales guardan en paralelo: refresca cada 20 s si no estás escribiendo
+    try{await cargarRecs()}catch(e){return}
+    const a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){const y=scrollY;if(V.view!=='ficha')render();scrollTo(0,y)}},20000)}
+// ---------- estudiante nuevo ----------
+function nuevoEst(){document.getElementById('layer').innerHTML=`<div class="modal"><div class="dlg" style="max-width:520px"><h2>Nuevo estudiante para ${esc(S.user)}</h2>
+<div class="g2"><div><label class="q">Nombres *</label><input id="n_no"></div><div><label class="q">Apellidos *</label><input id="n_ap"></div>
+<div><label class="q">RUN (sin DV)</label><input id="n_run" inputmode="numeric"></div><div><label class="q">DV</label><input id="n_dv" maxlength="1"></div>
+<div><label class="q">Celular estudiante</label><input id="n_tel" inputmode="tel"></div><div><label class="q">Celular emergencia</label><input id="n_te" inputmode="tel"></div>
+<div><label class="q">Contacto emergencia</label><input id="n_cn"></div><div><label class="q">Correo</label><input id="n_em" type="email"></div>
+<div><label class="q">Región</label><input id="n_rg"></div><div><label class="q">Comuna</label><input id="n_cm"></div></div>
+<label class="q">Colegio</label><input id="n_ee"><p id="n_msg" style="color:var(--er)"></p>
+<div class="acts"><button onclick="document.getElementById('layer').innerHTML=''">Cancelar</button><button class="ok" onclick="crearEst()">Crear</button></div></div></div>`}
+async function crearEst(){const v=id=>document.getElementById('n_'+id).value.trim(),msg=document.getElementById('n_msg');
+  if(!v('no')||!v('ap')){msg.textContent='Nombres y apellidos son obligatorios.';return}
+  const run=v('run').replace(/\D/g,'');if(run&&STUDENTS.some(s=>s.run===run)){msg.textContent='Ya existe un estudiante con ese RUN.';return}
+  const cp=(STUDENTS.find(s=>s.u===S.user)||{}).cp||'';
+  const{data,error}=await sb.rpc('est_crear_lote',{codigo:CODIGO,p:[{run,dv:v('dv').toUpperCase(),region:v('rg'),comuna:v('cm'),ee:v('ee'),nombres:v('no').toUpperCase(),apellidos:v('ap').toUpperCase(),
+    celular_estudiante:v('tel'),correo_estudiante:v('em'),celular_emergencia:v('te'),contacto_emergencia:v('cn'),llamador:S.user,componente:cp}]});
+  if(error){msg.textContent='No se pudo crear: '+error.message;return}
+  const s=mapS(data[0]);STUDENTS.push(s);ix[s.i]=s;document.getElementById('layer').innerHTML='';go('ficha',s.i)}
+// ---------- Excel: carga de actualizaciones y descarga de la base ----------
+const normH=h=>String(h||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim().toUpperCase();
+const HDR=[['RUN','run'],['RUT','run'],['DV','dv'],['REGION','region'],['COMUNA','comuna'],['EE','ee'],['ESTABLECIMIENTO','ee'],['COLEGIO','ee'],['RBD','rbd'],['CURSO','curso'],
+ ['% NOTAS','pct_notas'],['NOTAS','pct_notas'],['NOMBRES','nombres'],['APELLIDOS','apellidos'],['CELULAR DEL ESTUDIANTE','celular_estudiante'],['CELULAR ESTUDIANTE','celular_estudiante'],
+ ['CORREO','correo_estudiante'],['CELULAR DE EMERGENCIA','celular_emergencia'],['CELULAR EMERGENCIA','celular_emergencia'],['NOMBRE DEL CONTACTO','contacto_emergencia'],['CONTACTO','contacto_emergencia'],
+ ['INSCRIBE PAES','inscribe_paes'],['FUAS','fuas_completo'],['NEE','nee'],['PROFESIONAL','llamador'],['LLAMADOR','llamador'],['COMPONENTE','componente']];
+const EXACTO=new Set(['RUN','RUT','DV','EE','RBD','NEE']);
+const colKey=h=>{const n=normH(h);const f=HDR.find(([k])=>EXACTO.has(k)?n===k:n.startsWith(k));return f?f[1]:null};
+const CAMPOS=['dv','region','comuna','ee','rbd','curso','pct_notas','nombres','apellidos','celular_estudiante','correo_estudiante','celular_emergencia','contacto_emergencia','inscribe_paes','fuas_completo','nee','componente'];
+let IMP=null;
+const showImp=h=>{const b=document.getElementById('imp');if(b)b.innerHTML=h};
+async function leerExcel(file){
+  if(!file)return;
+  if(!window.XLSX)return showImp('<p style="color:var(--er)">No se pudo cargar la librería de Excel (¿sin internet?).</p>');
+  showImp('Leyendo…');
+  let wb;try{wb=XLSX.read(await file.arrayBuffer(),{type:'array'})}catch(e){return showImp('<p style="color:var(--er)">No se pudo leer el archivo: '+esc(e.message)+'</p>')}
+  const filas=[],ign=new Set(),hojas=[];
+  for(const name of wb.SheetNames){
+    const aoa=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:false,defval:''});
+    const hi=aoa.findIndex(r=>r.some(c=>['RUN','RUT'].includes(normH(c))));
+    if(hi<0)continue;hojas.push(name);
+    const keys=aoa[hi].map(h=>{const k=colKey(h);if(!k&&String(h).trim())ign.add(String(h).trim());return k});
+    for(const r of aoa.slice(hi+1)){
+      const o={};keys.forEach((k,i)=>{if(k&&o[k]===undefined)o[k]=String(r[i]==null?'':r[i]).trim()});
+      if(!o.run&&!o.nombres)continue;
+      let run=o.run||'';if(run.includes('-')){const p=run.split('-');run=p[0];if(!o.dv)o.dv=(p[1]||'').trim()}
+      o.run=run.replace(/\D/g,'');
+      o._hoja=name;if(!o.llamador){o.llamador=name;o._deHoja=true}
+      filas.push(o)}}
+  if(!filas.length)return showImp('<p style="color:var(--er)">No encontré una tabla con columna RUN en el archivo.</p>');
+  const byRun=new Map(STUDENTS.filter(s=>s.run).map(s=>[s.run,s])),vistos=new Set();
+  const nuevos=[],cambios=[],iguales=[],omitidos=[],sinProf=[];let dupArchivo=0;
+  for(const o of filas){
+    if(o.run){if(vistos.has(o.run)){dupArchivo++;continue}vistos.add(o.run)}
+    const s=o.run?byRun.get(o.run):null;
+    if(!s){
+      const mismoNombre=STUDENTS.some(x=>norm(x.no)===norm(o.nombres)&&norm(x.ap)===norm(o.apellidos));
+      if(!o.run&&mismoNombre){omitidos.push(o);continue}
+      if(o._deHoja&&!USERS.includes(o.llamador)){sinProf.push(o);continue}
+      nuevos.push(o);continue}
+    const dif=CAMPOS.filter(k=>o[k]!==undefined&&o[k]!==''&&o[k]!==String(s.raw[k]==null?'':s.raw[k]));
+    const reasig=!o._deHoja&&o.llamador&&o.llamador!==s.u;
+    (dif.length||reasig?cambios:iguales).push({o,s,dif,reasig})}
+  IMP={nuevos,cambios,iguales,omitidos,sinProf,dupArchivo};
+  const nReas=cambios.filter(c=>c.reasig).length;
+  const muestra=cambios.filter(c=>c.dif.length).slice(0,40).map(c=>c.dif.map(k=>`<tr><td>${esc(c.s.run)}</td><td>${esc(nombre(c.s))}</td><td>${k}</td><td>${esc(c.s.raw[k]||'—')}</td><td>${esc(c.o[k])}</td></tr>`).join('')).join('');
+  showImp(`<div class="kpis"><div class="kpi"><b>${nuevos.length}</b><small>estudiantes nuevos</small></div><div class="kpi"><b>${cambios.length}</b><small>existentes con cambios</small></div><div class="kpi"><b>${iguales.length}</b><small>sin cambios</small></div><div class="kpi"><b>${nReas}</b><small>cambian de profesional</small></div></div>
+<p class="m"><small>Hojas leídas: ${hojas.map(esc).join(', ')}. ${ign.size?'Columnas que no se cargan: '+[...ign].map(esc).join(', ')+'. ':''}${dupArchivo?dupArchivo+' filas repetidas dentro del archivo (se usa la primera). ':''}${omitidos.length?omitidos.length+' sin RUN y con mismo nombre que uno existente (omitidos). ':''}${sinProf.length?'<b>'+sinProf.length+' nuevos sin profesional asignado (no se cargan: agrega la columna PROFESIONAL/LABORANTE ASIGNADO).</b> ':''}</small></p>
+<p class="m"><small>Regla: solo se completan o corrigen datos con valores del archivo; una celda vacía nunca borra lo que ya está. Cada cambio guarda la versión anterior en el historial.</small></p>
+${nReas?`<label><input type="checkbox" id="imp_reas" style="width:auto"> Aplicar también los ${nReas} cambios de profesional asignado</label>`:'<input type="hidden" id="imp_reas">'}
+${muestra?`<div class="scroll"><table><tr><th>RUN</th><th>Estudiante</th><th>Campo</th><th>Ahora</th><th>Nuevo</th></tr>${muestra}</table></div><p class="m"><small>Se muestran los primeros 40 cambios de datos.</small></p>`:''}
+<div class="row" style="margin-top:10px"><button class="ok" ${nuevos.length||cambios.length?'':'disabled'} onclick="aplicarImport()">Aplicar a Supabase</button><button onclick="IMP=null;showImp('')">Cancelar</button></div>`)}
+async function aplicarImport(){
+  if(!IMP)return;const reas=document.getElementById('imp_reas'),conReas=!!(reas&&reas.checked);
+  const limpio=o=>{const x={run:o.run};[...CAMPOS,'llamador'].forEach(k=>{if(o[k]!==undefined)x[k]=o[k]});return x};
+  const payload=[...IMP.nuevos.map(limpio),...IMP.cambios.map(c=>{const x={run:c.o.run};c.dif.forEach(k=>x[k]=c.o[k]);if(conReas&&c.reasig)x.llamador=c.o.llamador;return x})];
+  showImp('Aplicando…');const tot={insertados:0,actualizados:0,omitidos:0};
+  try{for(let i=0;i<payload.length;i+=200){
+      const{data,error}=await sb.rpc('est_importar',{codigo:CODIGO,p:payload.slice(i,i+200),p_reasignar:conReas});if(error)throw error;
+      for(const k in tot)tot[k]+=data[k]||0}
+    setStudents(await pages('est_listar',{codigo:CODIGO}));IMP=null;
+    showImp(`<p style="color:var(--ok)"><b>Listo.</b> ${tot.insertados} nuevos, ${tot.actualizados} actualizados${tot.omitidos?', '+tot.omitidos+' omitidos':''}. La base ya tiene ${STUDENTS.length} estudiantes en la app.</p>`)}
+  catch(e){showImp('<p style="color:var(--er)">Error al aplicar (lo ya aplicado queda guardado; puedes repetir la carga sin duplicar): '+esc(e.message||e)+'</p>')}}
+function descargarBase(){
+  if(!window.XLSX)return alert('No se pudo cargar la librería de Excel.');
+  const base=STUDENTS.map(s=>({'RUN':s.run,'DV':s.d,'REGIÓN':s.raw.region||'','COMUNA':s.cm,'EE':s.ee,'RBD':s.rb,'CURSO':s.cu,'% NOTAS':s.raw.pct_notas||'','NOMBRES (MAYÚSCULA)':s.no,'APELLIDOS (MAYÚSCULA)':s.ap,
+    'CELULAR DEL ESTUDIANTE (FORMATO 9 XXXXXXXX)':s.raw.celular_estudiante||'','CORREO ELECTRÓNICO ESTUDIANTE (MAYÚSCULA)':s.raw.correo_estudiante||'','CELULAR DE EMERGENCIA (FORMATO 9 XXXXXXXX)':s.raw.celular_emergencia||'',
+    'NOMBRE DEL CONTACTO DE EMERGENCIA/ APODERADO (MAYÚSCULA)':s.cn,'INSCRIBE PAES (SI O NO)':s.pa,'FUAS COMPLETO (SI O NO)':s.fu,'NEE (SI O NO)':s.ne,'PROFESIONAL/LABORANTE ASIGNADO':s.u,'COMPONENTE':s.cp}));
+  const ll=STUDENTS.filter(s=>Object.keys(rec(s.i)).length).map(s=>{const r=rec(s.i),o={'RUN':s.run,'ESTUDIANTE':nombre(s),'PROFESIONAL ASIGNADO':s.u,'ESTADO':status(s.i)};RL.forEach(([k,l])=>o[l]=r[k]||'');return o});
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(base),'Base');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(ll.length?ll:[{'Sin llamados registrados':''}]),'Llamados');
+  XLSX.writeFile(wb,'base_completa_PACE_'+new Date().toISOString().slice(0,10)+'.xlsx')}
+
+boot();
+</script></body></html>
