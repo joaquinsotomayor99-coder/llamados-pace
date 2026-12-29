@@ -83,7 +83,7 @@ function goHome(){const i=document.getElementById('gs');i.value='';document.getE
 function gsearch(){const box=document.getElementById('gr'),q=document.getElementById('gs').value;const toks=norm(q).split(' ').filter(Boolean),rt=q.replace(/[.\-\s]/g,'').toUpperCase();
  if(norm(q).length<2){box.hidden=true;return}
  const isRut=/^[0-9]{3,}K?$/.test(rt);
- const m=STUDENTS.filter(s=>isRut?(s.run+s.d).toUpperCase().startsWith(rt)||s.run.startsWith(rt):toks.every(t=>norm(nombre(s)).includes(t)));
+ const m=STUDENTS.filter(s=>isRut?(s.run+s.d).toUpperCase().includes(rt):toks.every(t=>norm(nombre(s)).includes(t))).sort((a,b)=>isRut?(+!(a.run+a.d).toUpperCase().startsWith(rt))-(+!(b.run+b.d).toUpperCase().startsWith(rt)):0);
  box.hidden=false;box.innerHTML=m.length?m.slice(0,10).map(s=>{const k=status(s.i);return`<button onclick="openS('${s.i}')"><div class="sp"><b>${esc(nombre(s))}</b><span class="badge ${bc(k)}">${k}</span></div><small class="m">RUN ${rutS(s)} · ${esc(s.ee)} · asignado a <b>${esc(s.u)}</b></small></button>`}).join('')+(m.length>10?`<p class="m"><small>${m.length-10} coincidencias más: sigue escribiendo para acotar.</small></p>`:''):'<p class="m">Sin coincidencias.</p>'}
 function openS(id){const s=$(id);document.getElementById('gr').hidden=true;document.getElementById('gs').value='';
  if(S.user===s.u)return go('ficha',id);
@@ -95,7 +95,7 @@ function pick(u){const n=STUDENTS.filter(s=>s.u===u).length;
 function enter(u){document.getElementById('layer').innerHTML='';S.user=u;V.q='';V.f='';save();go('list')}
 
 // ---------- lista de estudiantes de la persona ----------
-function filtered(){const q=norm(V.q);return mine().filter(s=>(!V.f||status(s.i)===V.f)&&(!q||norm(nombre(s)+' '+s.run+'-'+s.d+' '+s.ee+' '+s.cm+' '+s.tel).includes(q))).sort((a,b)=>nombre(a).localeCompare(nombre(b),'es'))}
+function filtered(){const q=norm(V.q),rq=V.q.replace(/[.\-\s]/g,'').toUpperCase(),rutQ=/^[0-9]+K?$/.test(rq)&&rq.length>=3;return mine().filter(s=>(!V.f||status(s.i)===V.f)&&(!q||(rutQ&&(s.run+s.d).toUpperCase().includes(rq))||norm(nombre(s)+' '+s.run+'-'+s.d+' '+s.ee+' '+s.cm+' '+s.tel).includes(q))).sort((a,b)=>nombre(a).localeCompare(nombre(b),'es'))}
 function list(){const st=stats(mine()),L=filtered();return`<div class="row"><button class="fix" onclick="go('home')">← Cambiar usuario</button><button class="fix pr" onclick="nuevoEst()">➕ Nuevo estudiante</button><button class="fix" onclick="go('resumen')">📊 Resumen</button><button class="fix" onclick="go('estad')">📈 Estadísticas</button></div><h1>${esc(S.user)}</h1>
 <div class="card"><b>Avance: ${st.g} de ${st.tot} gestionados (${st.pct}%)</b><div class="bar"><i style="width:${st.pct}%"></i></div><small>${ST.map(k=>k+': '+st[k]).join(' · ')}</small>
 <div class="row" style="margin-top:10px"><input id="q" placeholder="Buscar nombre, RUN, colegio, comuna, teléfono…" value="${esc(V.q)}" oninput="V.q=this.value;relist()"></div>
