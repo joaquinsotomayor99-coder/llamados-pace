@@ -110,7 +110,7 @@ const opts=(a,v,b='— seleccionar —')=>`<option value="">${b}</option>`+a.map
 const tl=n=>{if(!n)return'<span style="color:var(--er)">—</span>';const d=String(n).split(/[\/,;\-–]|\sy\s/)[0].replace(/\D/g,'');return d?`<a href="tel:${esc(d)}" style="font-weight:700">${esc(n)}</a> · <a href="https://wa.me/56${esc(d)}" target="_blank" rel="noopener">WhatsApp</a>`:`<b>${esc(n)}</b>`};
 function ficha(){const s=$(V.id),r=rec(s.i),k=status(s.i),now=new Date(),p=n=>String(n).padStart(2,'0');
  const f=(id,l,h)=>`<div id="q_${id}"><label class="q">${l}</label>${h}</div>`;
- const sel=(id,l,a,d)=>f(id,l,`<select data-f="${id}">${opts(a,r[id]??d??'')}</select>`);
+ const sel=(id,l,a,d)=>f(id,l,`<input data-f="${id}" data-dl="1" list="dl_${id}" autocomplete="off" placeholder="Escribe o despliega…" value="${esc(r[id]??d??'')}"><datalist id="dl_${id}"><option value="— sin selección —">${a.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`);
  const P=USERS;
  return nav(s)+`<div class="who">Registrando como <b>${esc(S.user)}</b></div>
 <div class="card"><div class="sp"><h1 style="margin:0">${esc(nombre(s))}</h1><span><span class="badge ${bc(k)}">${k}</span><span id="habw">${htag(s.i)}</span></span></div>
@@ -361,6 +361,18 @@ let FH='';
 const fh=s=>!FH||(FH==='SI')===!!si(rec(s.i).hab);
 // registro con actividad real: ignora los valores por defecto (hab/paes) y los datos de sistema
 const conReg=r=>Object.keys(r).some(k=>!['hab','paes','by','upd'].includes(k)&&r[k]);
+// ---------- desplegables escribibles: al enfocar se muestran todas las opciones; solo se aceptan valores de la lista ----------
+(()=>{const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const opcs=i=>[...document.querySelectorAll('#dl_'+i.dataset.f+' option')].map(o=>o.value).filter(v=>!v.startsWith('—'));
+document.addEventListener('focusin',e=>{const i=e.target;if(i.dataset&&i.dataset.dl){i.dataset.prev=i.value;i.value=''}});
+document.addEventListener('focusout',e=>{const i=e.target;if(i.dataset&&i.dataset.dl&&i.value===''&&i.dataset.prev!==undefined&&!i.dataset.vaciar)i.value=i.dataset.prev;if(i.dataset)delete i.dataset.vaciar});
+document.addEventListener('change',e=>{const i=e.target;if(!i.dataset||!i.dataset.dl)return;
+  const v=i.value.trim(),prev=i.dataset.prev||'';
+  if(v===''||v.startsWith('—')){i.value='';i.dataset.vaciar=1;return}
+  const L=opcs(i),ok=L.find(o=>norm(o)===norm(v))||(L.filter(o=>norm(o).includes(norm(v))).length===1?L.find(o=>norm(o).includes(norm(v))):null);
+  if(!ok){e.stopImmediatePropagation();i.value=prev;gst('⚠ "'+v+'" no está en la lista: elige una opción.',1);return}
+  i.value=ok;
+},true)})();
 
 boot();
 </script></body></html>
