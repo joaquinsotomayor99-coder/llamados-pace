@@ -120,11 +120,12 @@ function ficha(){const s=$(V.id),r=rec(s.i),k=status(s.i),now=new Date(),p=n=>St
  ${sel('inicia','Profesional que inicia el contacto',P,S.user)}${sel('canal','Canal de atención',LISTS.canal)}${sel('contacto','Estado del contacto',LISTS.contacto)}
  ${f('fecha','Fecha (DD-MM-AÑO)',`<input data-f="fecha" value="${esc(r.fecha||p(now.getDate())+'-'+p(now.getMonth()+1)+'-'+now.getFullYear())}">`)}${f('hora','Hora (HH:MM)',`<input data-f="hora" value="${esc(r.hora||p(now.getHours())+':'+p(now.getMinutes()))}">`)}
  ${sel('hab','¿Habilitado?',['SI','NO'])}${sel('paes','¿Rinde PAES?',['SI','NO'])}</div></div>
+<div class="card"><div class="row"><button class="er" onclick="noPostula()">🚫 No voy a postular</button></div><div id="qm" style="border-left:4px solid var(--er);padding-left:10px;margin-top:10px">${sel('motivo','Motivo por el que no postula (obligatorio)',LISTS.motivo)}</div></div>
 <div class="card" id="prefs"><h2>Preferencias de postulación</h2>${[1,2,3].map(i=>`<div class="g2">${sel('c'+i,'Carrera preferencia '+i,LISTS.carrera)}${sel('i'+i,'IES preferencia '+i,LISTS.ies)}</div>`).join('')}</div>
 <div class="card"><h2>Cierre</h2><div class="g2">${sel('finaliza','Profesional que finaliza el contacto',P,S.user)}${sel('estado','Estado de postulación',LISTS.estado)}</div>
- <div class="row" style="margin-top:10px"><button class="er" onclick="noPostula()">🚫 No voy a postular</button></div><div id="qm" style="border-left:4px solid var(--er);padding-left:10px">${sel('motivo','Motivo por el que no postula (obligatorio)',LISTS.motivo)}</div>${f('obs','Observaciones',`<textarea data-f="obs">${esc(r.obs||'')}</textarea>`)}
+ ${f('obs','Observaciones',`<textarea data-f="obs">${esc(r.obs||'')}</textarea>`)}
  <div class="row" style="margin-top:12px"><button class="pr" onclick="saveF('${s.i}',0)">Guardar</button><button class="ok" onclick="saveF('${s.i}',1)">Guardar y siguiente</button></div></div>`+nav(s)}
-function tgl(){const v=k=>(document.querySelector(`[data-f=${k}]`)||{}).value;const a=document.getElementById('prefs'),b=document.getElementById('qm');if(a)a.style.display=si(v('hab'))?'':'none';if(b)b.style.display=est(v('estado'))==='N'?'':'none'}
+function tgl(){const v=k=>(document.querySelector(`[data-f=${k}]`)||{}).value;const a=document.getElementById('prefs'),b=document.getElementById('qm');if(a)a.style.display=si(v('hab'))&&est(v('estado'))!=='N'?'':'none';if(b)b.style.display=est(v('estado'))==='N'?'':'none'}
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.f)tgl()});
 const _r=render;render=()=>{_r();tgl()};
 async function saveF(id,next){const o={};document.querySelectorAll('[data-f]').forEach(e=>o[e.dataset.f]=e.value.trim());
