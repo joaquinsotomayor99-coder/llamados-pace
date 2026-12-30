@@ -124,7 +124,7 @@ function ficha(){const s=$(V.id),r=rec(s.i),k=status(s.i),now=new Date(),p=n=>St
 <div class="card" id="prefs"><h2>Preferencias de postulación</h2>${[1,2,3].map(i=>`<div class="g2">${sel('c'+i,'Carrera preferencia '+i,LISTS.carrera)}${sel('i'+i,'IES preferencia '+i,LISTS.ies)}</div>`).join('')}</div>
 <div class="card"><h2>Cierre</h2><div class="g2">${sel('finaliza','Profesional que finaliza el contacto',P,S.user)}${sel('estado','Estado de postulación',LISTS.estado)}</div>
  ${f('obs','Observaciones',`<textarea data-f="obs">${esc(r.obs||'')}</textarea>`)}
- <div class="row" style="margin-top:12px"><button class="pr" onclick="saveF('${s.i}',0)">Guardar</button><button class="ok" onclick="saveF('${s.i}',1)">Guardar y siguiente</button></div></div>`+nav(s)}
+ <p id="gst" class="m" style="margin-top:12px" aria-live="polite">Los cambios se guardan solos al terminar cada campo.</p></div>`+nav(s)}
 function tgl(){const v=k=>(document.querySelector(`[data-f=${k}]`)||{}).value;const a=document.getElementById('prefs'),b=document.getElementById('qm');if(a)a.style.display=si(v('hab'))&&est(v('estado'))!=='N'?'':'none';if(b)b.style.display=est(v('estado'))==='N'?'':'none'}
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.f)tgl()});
 const _r=render;render=()=>{_r();tgl()};
@@ -317,6 +317,23 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 // % de notas para mostrar: "0,25" -> "25%", "20" -> "20%"; "40%+" queda igual
 function pctNotas(v){const t=String(v==null?'':v).trim();if(!t)return '—';const n=t.replace(',','.');
   if(/^\d+(\.\d+)?$/.test(n)){const x=parseFloat(n);return (x<=1?Math.round(x*1000)/10:x)+'%'}return t}
+// ---------- guardado automático: al terminar un campo (blur/Enter) o cambiar un desplegable ----------
+const _sv={p:Promise.resolve()};
+function gst(txt,mal){const e=document.getElementById('gst');if(e){e.textContent=txt;e.style.color=mal?'var(--er)':''}}
+function autoSave(id){
+  const o={};document.querySelectorAll('[data-f]').forEach(e=>o[e.dataset.f]=e.value.trim());
+  if(!si(o.hab))['c1','i1','c2','i2','c3','i3'].forEach(k=>o[k]='');
+  if(est(o.estado)!=='N')o.motivo='';
+  if(est(o.estado)==='N'&&!o.motivo){gst('⚠ Sin guardar: elige el motivo por el que no postula.',1);return}
+  o.by=S.user;o.upd=Date.now();gst('Guardando…');
+  _sv.p=_sv.p.then(async()=>{
+    const{error}=await sb.rpc('ll_guardar',{codigo:CODIGO,p_id:+id,p_rec:o});
+    if(error){gst('⚠ NO se guardó: '+error.message+' (se reintenta al próximo cambio)',1);return}
+    S.recs[id]=o;gst('✓ Guardado '+new Date().toLocaleTimeString('es-CL'));
+    const b=document.querySelector('.card .badge');if(b){const k=status(id);b.className='badge '+bc(k);b.textContent=k}
+  }).catch(e=>gst('⚠ NO se guardó: '+(e&&e.message||e),1));
+}
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.f&&V.view==='ficha')autoSave(V.id)});
 
 boot();
 </script></body></html>
