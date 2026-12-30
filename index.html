@@ -329,13 +329,33 @@ function autoSave(id){
   _sv.p=_sv.p.then(async()=>{
     const{error}=await sb.rpc('ll_guardar',{codigo:CODIGO,p_id:+id,p_rec:o});
     if(error){gst('⚠ NO se guardó: '+error.message+' (se reintenta al próximo cambio)',1);return}
-    S.recs[id]=o;gst('✓ Guardado '+new Date().toLocaleTimeString('es-CL'));
+    const antes=est((S.recs[id]||{}).estado);S.recs[id]=o;if(est(o.estado)==='F'&&antes!=='F')celebrar();gst('✓ Guardado '+new Date().toLocaleTimeString('es-CL'));
     const b=document.querySelector('.card .badge');if(b){const k=status(id);b.className='badge '+bc(k);b.textContent=k}const hw=document.getElementById('habw');if(hw)hw.innerHTML=htag(id);
   }).catch(e=>gst('⚠ NO se guardó: '+(e&&e.message||e),1));
 }
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.f&&V.view==='ficha')autoSave(V.id)});
 // ---------- etiqueta "Habilitado" ----------
 function htag(id){return si(rec(id).hab)?'<span class="badge" style="background:#0e7490;margin-left:6px">Habilitado</span>':''}
+
+// ---------- celebración al finalizar (solo estético) ----------
+(()=>{const st=document.createElement("style");st.textContent=`
+#cel{position:fixed;inset:0;z-index:99;pointer-events:none;overflow:hidden}
+#cel .em{position:absolute;top:-10vh;font-size:28px;animation:caer linear forwards}
+@keyframes caer{to{transform:translateY(115vh) rotate(540deg);opacity:.9}}
+#cel .msg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);background:var(--c,#1e293b);color:var(--t,#fff);border:2px solid #22c55e;border-radius:20px;padding:22px 38px;font-size:34px;font-weight:700;text-align:center;box-shadow:0 10px 40px #0008;animation:pop .45s cubic-bezier(.2,1.6,.4,1) forwards,sal .5s 2.4s forwards}
+#cel .msg small{display:block;font-size:15px;font-weight:400;margin-top:6px;opacity:.85}
+@keyframes pop{to{transform:translate(-50%,-50%) scale(1)}}
+@keyframes sal{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){#cel .em{display:none}}`;document.head.appendChild(st)})();
+function celebrar(){
+  document.getElementById("cel")?.remove();
+  const c=document.createElement("div");c.id="cel";c.setAttribute("aria-hidden","true");
+  const E=["🎉","🎊","✨","🥳","⭐","🎈","👏","🌟"];
+  for(let i=0;i<46;i++){const e=document.createElement("span");e.className="em";e.textContent=E[i%E.length];
+    e.style.left=Math.random()*100+"vw";e.style.fontSize=(20+Math.random()*24)+"px";
+    e.style.animationDuration=(2.2+Math.random()*1.8)+"s";e.style.animationDelay=(Math.random()*.9)+"s";c.appendChild(e)}
+  const m=document.createElement("div");m.className="msg";m.innerHTML="🎉 ¡Listo! 🎉<small>Postulación finalizada</small>";c.appendChild(m);
+  document.body.appendChild(c);setTimeout(()=>c.remove(),4200)}
 
 boot();
 </script></body></html>
