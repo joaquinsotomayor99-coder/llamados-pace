@@ -154,14 +154,14 @@ const count=(l,f)=>{const g={};for(const s of l){const k=f(s);if(k)g[k]=(g[k]||0
 const bars=(rows,tot)=>rows.length?rows.slice(0,12).map(([k,v])=>barra(k,v,rows[0][1],`${v} <small class="m">${pc(v,tot)}%</small>`)).join(''):'<p class="m">Aún no hay datos.</p>';
 const TH=n=>`<tr><th>${n}</th><th>Total</th><th>Contactados</th><th>% contact.</th><th>Habilitados</th><th>Cont. no hab.</th><th>Finalizada</th><th>En proceso</th><th>No postulará</th><th>% fin.</th><th>UACH IES 1</th><th>UACH IES 2</th></tr>`;
 const TR=(n,a,t)=>`<tr class="${t?'tot':''}"><td>${esc(n)}</td><td>${a.n}</td><td>${a.cont}</td><td>${pc(a.cont,a.n)}%</td><td>${a.hab}</td><td>${a.noHab}</td><td>${a.F}</td><td>${a.P}</td><td>${a.N}</td><td>${pc(a.F,a.hab)}%</td><td>${a.u1}${a.hab?` (${pc(a.u1,a.hab)}%)`:''}</td><td>${a.u2}${a.hab?` (${pc(a.u2,a.hab)}%)`:''}</td></tr>`;
-function estad(){const regs=[...new Set(STUDENTS.map(s=>s.rg))].sort(),L=STUDENTS.filter(s=>!FR||s.rg===FR),A=agg(L);
+function estad(){const regs=[...new Set(STUDENTS.map(s=>s.rg))].sort(),L=STUDENTS.filter(s=>(!FR||s.rg===FR)&&fh(s)),A=agg(L);
  const rs=L.filter(s=>Object.keys(rec(s.i)).length),fp=rs.filter(s=>['F','P'].includes(est(rec(s.i).estado)));
- const byReg=group(STUDENTS,s=>s.rg);
- return`<div class="row"><button class="fix" onclick="go(S.user?'list':'home')">← Volver</button><select onchange="FR=this.value;render()"><option value="">Todas las regiones</option>${regs.map(r=>`<option ${FR===r?'selected':''}>${r}</option>`).join('')}</select></div><h1>📈 Estadísticas</h1>
+ const byReg=group(STUDENTS.filter(fh),s=>s.rg);
+ return`<div class="row"><button class="fix" onclick="go(S.user?'list':'home')">← Volver</button><select onchange="FR=this.value;render()"><option value="">Todas las regiones</option>${regs.map(r=>`<option ${FR===r?'selected':''}>${r}</option>`).join('')}</select><select onchange="FH=this.value;render()"><option value="" ${FH===''?'selected':''}>Habilitados y no habilitados</option><option value="SI" ${FH==='SI'?'selected':''}>Solo habilitados</option><option value="NO" ${FH==='NO'?'selected':''}>Solo no habilitados</option></select></div><h1>📈 Estadísticas</h1>
 <div class="kpis"><div class="kpi"><b>${A.n}</b><small>estudiantes</small></div><div class="kpi"><b>${A.cont}</b><small>contactados (${pc(A.cont,A.n)}%)</small></div><div class="kpi"><b>${A.hab}</b><small>habilitados</small></div><div class="kpi"><b>${A.F}</b><small>finalizada (${pc(A.F,A.hab)}%)</small></div><div class="kpi"><b>${A.P}</b><small>en proceso</small></div><div class="kpi"><b>${A.N}</b><small>no postulará (${pc(A.N,A.hab)}%)</small></div><div class="kpi"><b>${A.u1}</b><small>UACH IES 1</small></div><div class="kpi"><b>${A.u2}</b><small>UACH IES 2</small></div></div>
 <div class="card scroll"><h2>Habilitados y no habilitados</h2><table><tr><th></th><th>Habilitados</th><th>No habilitados</th></tr>${[['TOTAL',STUDENTS,1],['LOS RÍOS',STUDENTS.filter(s=>/RIOS/.test(norm(s.rg)))],['LOS LAGOS',STUDENTS.filter(s=>/LAGOS/.test(norm(s.rg)))]].map(([n,l,t])=>{const a=agg(l);return`<tr class="${t?'tot':''}"><td>${n}</td><td>${a.hab}</td><td>${a.noHab}</td></tr>`}).join('')}</table><p class="m"><small>No habilitados = contactados que no quedaron habilitados.</small></p></div>
 <div class="card scroll"><h2>Por región</h2><table>${TH('Región')}${regs.map(r=>TR(r,agg(byReg[r]),1)).join('')}</table></div>
-${regs.filter(r=>!FR||r===FR).map(r=>{const g=group(byReg[r],s=>s.u);return`<div class="card scroll"><h2>${esc(r)} · quién llama</h2><table>${TH('Quien llama')}${Object.keys(g).sort().map(w=>TR(w,agg(g[w]))).join('')}${TR('TOTAL',agg(byReg[r]),1)}</table></div>`}).join('')}
+${regs.filter(r=>(!FR||r===FR)&&byReg[r]).map(r=>{const g=group(byReg[r],s=>s.u);return`<div class="card scroll"><h2>${esc(r)} · quién llama</h2><table>${TH('Quien llama')}${Object.keys(g).sort().map(w=>TR(w,agg(g[w]))).join('')}${TR('TOTAL',agg(byReg[r]),1)}</table></div>`}).join('')}
 <div class="card"><h2>Motivos de no postular</h2>${bars(count(rs.filter(s=>est(rec(s.i).estado)==='N'),s=>rec(s.i).motivo||'(sin motivo)'),A.N)}</div>
 <div class="card"><h2>Canal de atención</h2>${bars(count(rs,s=>rec(s.i).canal),rs.length)}</div>
 <div class="card"><h2>IES preferencia 1 (finalizada + en proceso)</h2>${bars(count(fp,s=>rec(s.i).i1),fp.length)}</div>
@@ -356,6 +356,9 @@ function celebrar(){
     e.style.animationDuration=(2.2+Math.random()*1.8)+"s";e.style.animationDelay=(Math.random()*.9)+"s";c.appendChild(e)}
   const m=document.createElement("div");m.className="msg";m.innerHTML="🎉 ¡Listo! 🎉<small>Postulación finalizada</small>";c.appendChild(m);
   document.body.appendChild(c);setTimeout(()=>c.remove(),4200)}
+// ---------- filtro de estadísticas: habilitados / no habilitados ----------
+let FH='';
+const fh=s=>!FH||(FH==='SI')===!!si(rec(s.i).hab);
 
 boot();
 </script></body></html>
