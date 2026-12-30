@@ -119,7 +119,7 @@ function ficha(){const s=$(V.id),r=rec(s.i),k=status(s.i),now=new Date(),p=n=>St
 <div class="card"><h2>Contacto</h2><div class="g2">
  ${sel('inicia','Profesional que inicia el contacto',P,S.user)}${sel('canal','Canal de atención',LISTS.canal)}${sel('contacto','Estado del contacto',LISTS.contacto)}
  ${f('fecha','Fecha (DD-MM-AÑO)',`<input data-f="fecha" value="${esc(r.fecha||p(now.getDate())+'-'+p(now.getMonth()+1)+'-'+now.getFullYear())}">`)}${f('hora','Hora (HH:MM)',`<input data-f="hora" value="${esc(r.hora||p(now.getHours())+':'+p(now.getMinutes()))}">`)}
- ${sel('hab','¿Habilitado?',['SI','NO'])}${sel('paes','¿Rinde PAES?',['SI','NO'])}</div></div>
+ ${sel('hab','¿Habilitado?',['SI','NO'])}${sel('paes','PAES',['NO RINDE PAES 2026','RENDIRÁ PAES 2027'])}</div></div>
 <div class="card"><div class="row"><button class="er" onclick="noPostula()">🚫 No voy a postular</button></div><div id="qm" style="border-left:4px solid var(--er);padding-left:10px;margin-top:10px">${sel('motivo','Motivo por el que no postula (obligatorio)',LISTS.motivo)}</div></div>
 <div class="card" id="prefs"><h2>Preferencias de postulación</h2>${[1,2,3].map(i=>`<div class="g2">${sel('c'+i,'Carrera preferencia '+i,LISTS.carrera)}${sel('i'+i,'IES preferencia '+i,LISTS.ies)}</div>`).join('')}</div>
 <div class="card"><h2>Cierre</h2><div class="g2">${sel('finaliza','Profesional que finaliza el contacto',P,S.user)}${sel('estado','Estado de postulación',LISTS.estado)}</div>
@@ -171,7 +171,7 @@ ${regs.filter(r=>!FR||r===FR).map(r=>{const g=group(byReg[r],s=>s.u);return`<div
 // ---------- CSV (compatible con Excel) ----------
 function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;a.click()}
 const RESP='Respaldo (no editar)';
-const RL=[['inicia','Profesional que inicia el contacto'],['canal','Canal de atención'],['contacto','Estado del contacto'],['fecha','Fecha'],['hora','Hora'],['hab','Habilitado'],['paes','Rinde PAES'],['c1','Carrera preferencia 1'],['i1','IES preferencia 1'],['c2','Carrera preferencia 2'],['i2','IES preferencia 2'],['c3','Carrera preferencia 3'],['i3','IES preferencia 3'],['finaliza','Profesional que finaliza el contacto'],['estado','Estado de postulación'],['motivo','Motivo no postula'],['obs','Observaciones']];
+const RL=[['inicia','Profesional que inicia el contacto'],['canal','Canal de atención'],['contacto','Estado del contacto'],['fecha','Fecha'],['hora','Hora'],['hab','Habilitado'],['paes','PAES'],['c1','Carrera preferencia 1'],['i1','IES preferencia 1'],['c2','Carrera preferencia 2'],['i2','IES preferencia 2'],['c3','Carrera preferencia 3'],['i3','IES preferencia 3'],['finaliza','Profesional que finaliza el contacto'],['estado','Estado de postulación'],['motivo','Motivo no postula'],['obs','Observaciones']];
 function exportCSV(u){const H=['Profesional asignado','Región','Comuna','Colegio','RBD','RUN','DV','Nombres','Apellidos','Celular estudiante','Correo','Celular emergencia','Contacto emergencia','Inscribe PAES','FUAS completo','NEE','Estado',...RL.map(x=>x[1]),RESP];
  const q=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};const out=[H.map(q).join(';')];
  STUDENTS.filter(s=>!u||s.u===u).forEach(s=>{const r=rec(s.i);out.push([s.u,s.rg,s.cm,s.ee,s.rb,s.run,s.d,s.no,s.ap,s.tel,s.em,s.te,s.cn,s.pa,s.fu,s.ne,status(s.i),...RL.map(x=>r[x[0]]||''),S.recs[s.i]?JSON.stringify({id:s.i,rec:S.recs[s.i]}):''].map(q).join(';'))});
