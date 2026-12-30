@@ -84,7 +84,7 @@ function gsearch(){const box=document.getElementById('gr'),q=document.getElement
  if(norm(q).length<2){box.hidden=true;return}
  const isRut=/^[0-9]{3,}K?$/.test(rt);
  const m=STUDENTS.filter(s=>isRut?(s.run+s.d).toUpperCase().includes(rt):toks.every(t=>norm(nombre(s)).includes(t))).sort((a,b)=>isRut?(+!(a.run+a.d).toUpperCase().startsWith(rt))-(+!(b.run+b.d).toUpperCase().startsWith(rt)):0);
- box.hidden=false;box.innerHTML=m.length?m.slice(0,10).map(s=>{const k=status(s.i);return`<button onclick="openS('${s.i}')"><div class="sp"><b>${esc(nombre(s))}</b><span class="badge ${bc(k)}">${k}</span></div><small class="m">RUN ${rutS(s)} · ${esc(s.ee)} · asignado a <b>${esc(s.u)}</b></small></button>`}).join('')+(m.length>10?`<p class="m"><small>${m.length-10} coincidencias más: sigue escribiendo para acotar.</small></p>`:''):'<p class="m">Sin coincidencias.</p>'}
+ box.hidden=false;box.innerHTML=m.length?m.slice(0,10).map(s=>{const k=status(s.i);return`<button onclick="openS('${s.i}')"><div class="sp"><b>${esc(nombre(s))}</b><span><span class="badge ${bc(k)}">${k}</span>${htag(s.i)}</span></div><small class="m">RUN ${rutS(s)} · ${esc(s.ee)} · asignado a <b>${esc(s.u)}</b></small></button>`}).join('')+(m.length>10?`<p class="m"><small>${m.length-10} coincidencias más: sigue escribiendo para acotar.</small></p>`:''):'<p class="m">Sin coincidencias.</p>'}
 function openS(id){const s=$(id);document.getElementById('gr').hidden=true;document.getElementById('gs').value='';
  if(S.user===s.u)return go('ficha',id);
  document.getElementById('layer').innerHTML=`<div class="modal"><div class="dlg"><h2>⚠ Estás ingresando como<br>${esc(s.u)}</h2><p><b>${esc(nombre(s))}</b> está asignado/a a <b>${esc(s.u)}</b>. Lo que registres quedará a nombre de esa persona.</p><div class="acts"><button onclick="document.getElementById('layer').innerHTML=''">Cancelar</button><button class="ok" onclick="openOk()">Sí, soy yo — abrir</button></div></div></div>`;_po=s}
@@ -100,7 +100,7 @@ function list(){const st=stats(mine()),L=filtered();return`<div class="row"><but
 <div class="card"><b>Avance: ${st.g} de ${st.tot} gestionados (${st.pct}%)</b><div class="bar"><i style="width:${st.pct}%"></i></div><small>${ST.map(k=>k+': '+st[k]).join(' · ')}</small>
 <div class="row" style="margin-top:10px"><input id="q" placeholder="Buscar nombre, RUN, colegio, comuna, teléfono…" value="${esc(V.q)}" oninput="V.q=this.value;relist()"></div>
 </div><div id="lst">${items(L)}</div>`}
-function items(L){return L.length?L.slice(0,300).map(s=>{const k=status(s.i);return`<button class="it card" onclick="go('ficha','${s.i}')"><div class="sp"><b>${esc(nombre(s))}</b><span class="badge ${bc(k)}">${k}</span></div><small>${esc(s.ee)} · ${esc(s.cm)} · ${esc(s.tel||s.te||'sin teléfono')}</small></button>`}).join('')+(L.length>300?`<p class="m">Mostrando 300 de ${L.length}. Usa el buscador o los filtros.</p>`:''):'<p class="m">Sin resultados.</p>'}
+function items(L){return L.length?L.slice(0,300).map(s=>{const k=status(s.i);return`<button class="it card" onclick="go('ficha','${s.i}')"><div class="sp"><b>${esc(nombre(s))}</b><span><span class="badge ${bc(k)}">${k}</span>${htag(s.i)}</span></div><small>${esc(s.ee)} · ${esc(s.cm)} · ${esc(s.tel||s.te||'sin teléfono')}</small></button>`}).join('')+(L.length>300?`<p class="m">Mostrando 300 de ${L.length}. Usa el buscador o los filtros.</p>`:''):'<p class="m">Sin resultados.</p>'}
 function relist(){document.getElementById('lst').innerHTML=items(filtered())}
 
 // ---------- ficha del estudiante + preguntas ----------
@@ -113,13 +113,13 @@ function ficha(){const s=$(V.id),r=rec(s.i),k=status(s.i),now=new Date(),p=n=>St
  const sel=(id,l,a,d)=>f(id,l,`<select data-f="${id}">${opts(a,r[id]??d??'')}</select>`);
  const P=USERS;
  return nav(s)+`<div class="who">Registrando como <b>${esc(S.user)}</b></div>
-<div class="card"><div class="sp"><h1 style="margin:0">${esc(nombre(s))}</h1><span class="badge ${bc(k)}">${k}</span></div>
+<div class="card"><div class="sp"><h1 style="margin:0">${esc(nombre(s))}</h1><span><span class="badge ${bc(k)}">${k}</span><span id="habw">${htag(s.i)}</span></span></div>
 <div class="info" style="margin-top:8px"><div><span>RUN:</span> <b>${rutS(s)}</b></div><div><span>Región / comuna:</span> ${esc(s.rg)} · ${esc(s.cm)}</div><div><span>Colegio:</span> ${esc(s.ee)} (${esc(s.rb)})</div><div><span>% notas:</span> ${esc(pctNotas(s.nt))}</div>${s.cu?`<div><span>Curso:</span> ${esc(s.cu)}</div>`:''}<div><span>Componente:</span> ${esc(s.cp)}</div>
 <div><span>Celular estudiante:</span> ${tl(s.tel)}</div><div><span>Celular emergencia:</span> ${tl(s.te)}</div><div><span>Contacto emergencia:</span> ${esc(s.cn||'—')}</div><div><span>Correo:</span> ${esc(s.em||'—')}</div><div><span>Inscribe PAES:</span> ${esc(s.pa||'—')}</div><div><span>FUAS completo:</span> ${esc(s.fu||'—')}</div><div><span>NEE:</span> ${esc(s.ne||'—')}</div></div></div>
 <div class="card"><h2>Contacto</h2><div class="g2">
  ${sel('inicia','Profesional que inicia el contacto',P,S.user)}${sel('canal','Canal de atención',LISTS.canal)}${sel('contacto','Estado del contacto',LISTS.contacto)}
  ${f('fecha','Fecha (DD-MM-AÑO)',`<input data-f="fecha" value="${esc(r.fecha||p(now.getDate())+'-'+p(now.getMonth()+1)+'-'+now.getFullYear())}">`)}${f('hora','Hora (HH:MM)',`<input data-f="hora" value="${esc(r.hora||p(now.getHours())+':'+p(now.getMinutes()))}">`)}
- ${sel('hab','¿Habilitado?',['SI','NO'])}${sel('paes','¿Rinde PAES?',['SI','NO'])}</div></div>
+ ${sel('hab','¿Habilitado?',['SI','NO'],'NO')}${sel('paes','¿Rinde PAES?',['SI','NO'],'NO')}</div></div>
 <div class="card"><div class="row"><button class="er" onclick="noPostula()">🚫 No voy a postular</button></div><div id="qm" style="border-left:4px solid var(--er);padding-left:10px;margin-top:10px">${sel('motivo','Motivo por el que no postula (obligatorio)',LISTS.motivo)}</div></div>
 <div class="card" id="prefs"><h2>Preferencias de postulación</h2>${[1,2,3].map(i=>`<div class="g2">${sel('c'+i,'Carrera preferencia '+i,LISTS.carrera)}${sel('i'+i,'IES preferencia '+i,LISTS.ies)}</div>`).join('')}</div>
 <div class="card"><h2>Cierre</h2><div class="g2">${sel('finaliza','Profesional que finaliza el contacto',P,S.user)}${sel('estado','Estado de postulación',LISTS.estado)}</div>
@@ -330,10 +330,12 @@ function autoSave(id){
     const{error}=await sb.rpc('ll_guardar',{codigo:CODIGO,p_id:+id,p_rec:o});
     if(error){gst('⚠ NO se guardó: '+error.message+' (se reintenta al próximo cambio)',1);return}
     S.recs[id]=o;gst('✓ Guardado '+new Date().toLocaleTimeString('es-CL'));
-    const b=document.querySelector('.card .badge');if(b){const k=status(id);b.className='badge '+bc(k);b.textContent=k}
+    const b=document.querySelector('.card .badge');if(b){const k=status(id);b.className='badge '+bc(k);b.textContent=k}const hw=document.getElementById('habw');if(hw)hw.innerHTML=htag(id);
   }).catch(e=>gst('⚠ NO se guardó: '+(e&&e.message||e),1));
 }
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.f&&V.view==='ficha')autoSave(V.id)});
+// ---------- etiqueta "Habilitado" ----------
+function htag(id){return si(rec(id).hab)?'<span class="badge" style="background:#0e7490;margin-left:6px">Habilitado</span>':''}
 
 boot();
 </script></body></html>
