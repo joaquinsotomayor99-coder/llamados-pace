@@ -144,9 +144,8 @@ function resumen(){const T=stats(STUDENTS);
  return`<div class="row"><button class="fix" onclick="go(S.user?'list':'home')">← Volver</button><button class="fix" onclick="go('estad')">📈 Estadísticas</button></div><h1>📊 Resumen general</h1>
 <div class="kpis"><div class="kpi"><b>${T.tot}</b><small>estudiantes</small></div><div class="kpi"><b>${T.pct}%</b><small>gestionado (${T.g})</small></div>${ST.slice(1).map(k=>`<div class="kpi"><b>${T[k]}</b><small>${k}</small></div>`).join('')}</div>
 <div class="card scroll"><h2>Por persona</h2><table><tr><th>Persona</th><th>Asignados</th>${ST.map(k=>`<th>${k}</th>`).join('')}<th>Avance</th></tr>${USERS.map(u=>{const st=stats(STUDENTS.filter(s=>s.u===u));return`<tr><td>${esc(u)}</td><td>${st.tot}</td>${ST.map(k=>`<td>${st[k]}</td>`).join('')}<td>${st.pct}%</td></tr>`}).join('')}</table>
-<p class="m"><small>Refleja lo registrado en este navegador más lo importado.</small></p></div>
-<div class="card"><h2>📥 Cargar Excel de actualización</h2><p>Sube el Excel con los datos nuevos (mismas columnas que la planilla original). Se compara por RUN y verás qué cambia antes de guardar.</p><input type="file" accept=".xlsx,.xls,.csv" onchange="leerExcel(this.files[0])"><div id="imp" style="margin-top:10px"></div><div class="row" style="margin-top:10px"><button onclick="descargarBase()">⬇ Base completa y llamados (.xlsx)</button></div></div>
-<div class="card"><h2>Consolidar</h2><p>Cada persona descarga «Mis resultados (CSV)». Aquí se importan los CSV de todos: si un estudiante aparece en varios, se conserva el registro modificado más recientemente.</p><input type="file" accept=".csv" multiple onchange="importar(this.files)"><div class="row" style="margin-top:10px"><button onclick="exportCSV()">⬇ Todo (CSV Excel)</button></div><p id="msg"></p></div>`}
+<p class="m"><small>Refleja lo registrado por el equipo (se actualiza solo).</small></p></div>
+`}
 
 // ---------- estadísticas ----------
 let FR='';
