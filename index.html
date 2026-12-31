@@ -188,10 +188,10 @@ const sb=supabase.createClient('https://braadskpybkxvolihnmy.supabase.co','eyJhb
 const mapS=r=>({i:String(r.id),run:r.run||'',d:r.dv||'',rg:r.region||'(sin región)',cm:r.comuna||'',ee:r.ee||'',rb:r.rbd||'',cu:r.curso||'',nt:r.pct_notas||'',
   no:r.nombres||'',ap:r.apellidos||'',tel:r.celular_estudiante||'',em:r.correo_estudiante||'',te:r.celular_emergencia||'',
   cn:r.contacto_emergencia||'',pa:r.inscribe_paes||'',fu:r.fuas_completo||'',ne:'',u:r.llamador,cp:r.componente||'',raw:r});
-async function pages(fn,args){const out=[];for(let f=0;;f+=1000){const{data,error}=await sb.rpc(fn,args).range(f,f+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
+async function pagesRaw(fn,args){const out=[];for(let f=0;;f+=1000){const{data,error}=await sb.rpc(fn,args).range(f,f+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
 function setStudents(rows){STUDENTS=rows.filter(r=>r.llamador).map(mapS);ix={};STUDENTS.forEach(s=>ix[s.i]=s);
   USERS=[...new Set(STUDENTS.map(s=>s.u))].sort((a,b)=>a.localeCompare(b,'es'))}
-async function cargarRecs(){const rows=await pages('ll_listar',{codigo:CODIGO});const m={};rows.forEach(r=>m[r.estudiante_id]=r.rec);S.recs=m}
+async function cargarRecsRaw(){const rows=await pages('ll_listar',{codigo:CODIGO});const m={};rows.forEach(r=>m[r.estudiante_id]=r.rec);S.recs=m}
 async function boot(){
   const app=document.getElementById('app');
   if(!CODIGO){app.innerHTML='<div class="card"><h2>Falta el código de acceso</h2><p>Abre este archivo con el enlace completo (termina en #c=…).</p></div>';return}
@@ -300,7 +300,7 @@ async function boot(){
   if(!CODIGO){pedirClave();return}
   app.innerHTML='<div class="card">Cargando desde Supabase…</div>';
   try{setStudents(await pages('est_listar',{codigo:CODIGO}));await cargarRecs()}
-  catch(e){const mala=e&&(e.code==='28000'||/invalido/i.test(e.message||''));CODIGO='';localStorage.removeItem('pace_c');pedirClave(mala?'Contraseña incorrecta.':'No se pudo cargar: '+((e&&e.message)||e));return}
+  catch(e){const mala=e&&(e.code==='28000'||/invalido/i.test(e.message||''));if(mala){CODIGO='';localStorage.removeItem('pace_c')}pedirClave(mala?'Contraseña incorrecta.':'No se pudo cargar: '+((e&&e.message)||e));return}
   localStorage.setItem('pace_c',CODIGO);
   if(S.user&&!USERS.includes(S.user)){S.user=null;save()}
   render();
@@ -327,9 +327,13 @@ function autoSave(id){
   if(est(o.estado)==='N'&&!o.motivo){gst('⚠ Sin guardar: elige el motivo por el que no postula.',1);return}
   o.by=S.user;o.upd=Date.now();gst('Guardando…');
   _sv.p=_sv.p.then(async()=>{
-    const{error}=await sb.rpc('ll_guardar',{codigo:CODIGO,p_id:+id,p_rec:o});
+    let error=null;
+    if(!navigator.onLine)error={message:'Failed to fetch'};
+    else{try{error=(await sb.rpc('ll_guardar',{codigo:CODIGO,p_id:+id,p_rec:o})).error}catch(e){error={message:String(e&&e.message||e)}}}
+    const antes=est((S.recs[id]||{}).estado);
+    if(error&&esRed(error)){NET=false;encolar(id,o);S.recs[id]=o;gst('📴 Sin internet: guardado en este equipo; se subirá solo al reconectar.');banner();return}
     if(error){gst('⚠ NO se guardó: '+error.message+' (se reintenta al próximo cambio)',1);return}
-    const antes=est((S.recs[id]||{}).estado);S.recs[id]=o;if(est(o.estado)==='F'&&antes!=='F')celebrar();gst('✓ Guardado '+new Date().toLocaleTimeString('es-CL'));
+    NET=true;desencolar(id);S.recs[id]=o;if(est(o.estado)==='F'&&antes!=='F')celebrar();gst('✓ Guardado '+new Date().toLocaleTimeString('es-CL'));banner();
     const b=document.querySelector('.card .badge');if(b){const k=status(id);b.className='badge '+bc(k);b.textContent=k}const hw=document.getElementById('habw');if(hw)hw.innerHTML=htag(id);
   }).catch(e=>gst('⚠ NO se guardó: '+(e&&e.message||e),1));
 }
@@ -373,6 +377,45 @@ document.addEventListener('change',e=>{const i=e.target;if(!i.dataset||!i.datase
   if(!ok){e.stopImmediatePropagation();i.value=prev;gst('⚠ "'+v+'" no está en la lista: elige una opción.',1);return}
   i.value=ok;
 },true)})();
+// ---------- sin internet: aviso arriba, guardado local y subida automática al reconectar ----------
+let NET=true;
+const esRed=e=>!navigator.onLine||/fetch|network|load failed|conexi/i.test(String((e&&(e.message||e))||''));
+const cola=()=>{try{return JSON.parse(localStorage.getItem('pace_cola')||'{}')}catch(e){return{}}};
+const setCola=q=>localStorage.setItem('pace_cola',JSON.stringify(q));
+function encolar(id,o){const q=cola();q[id]=o;setCola(q)}
+function desencolar(id){const q=cola();if(id in q){delete q[id];setCola(q)}}
+// lectura: si no hay red, usa la última copia guardada en este equipo
+async function pages(fn,args){
+  try{const r=await pagesRaw(fn,args);NET=true;try{localStorage.setItem('pace_cache_'+fn,JSON.stringify(r))}catch(e){}banner();return r}
+  catch(e){if(!esRed(e))throw e;NET=false;banner();const c=localStorage.getItem('pace_cache_'+fn);if(c)return JSON.parse(c);throw e}}
+// lo guardado sin internet manda sobre la copia local mientras no se suba
+async function cargarRecs(){await cargarRecsRaw();const q=cola();for(const id in q)if(!S.recs[id]||(S.recs[id].upd||0)<=q[id].upd)S.recs[id]=q[id]}
+function banner(msg){
+  let b=document.getElementById('off');
+  if(!b){b=document.createElement('div');b.id='off';b.style.cssText='position:sticky;top:0;z-index:98;padding:8px 14px;font-weight:600;text-align:center;color:#fff;display:none';document.body.prepend(b)}
+  const n=Object.keys(cola()).length;
+  if(msg){b.style.background='#15803d';b.textContent=msg;b.style.display='block';setTimeout(banner,5000);return}
+  if(!navigator.onLine||!NET){b.style.background='#b45309';b.textContent='📴 Sin internet. Puedes seguir trabajando: los cambios se guardan en este equipo y se subirán solos al reconectar.'+(n?' Pendientes: '+n:'');b.style.display='block'}
+  else if(n){b.style.background='#0b5cad';b.textContent='⏳ Subiendo '+n+' cambio(s) guardados sin internet…';b.style.display='block'}
+  else b.style.display='none'}
+async function sincronizar(){
+  if(window._sync||!CODIGO)return;window._sync=1;
+  try{
+    const q=cola(),ids=Object.keys(q);
+    if(!ids.length){if(!NET||!navigator.onLine){try{await cargarRecs()}catch(e){}}return} // sondea si volvió la conexión
+    let n=0;
+    for(const id of ids){
+      let error=null;try{error=(await sb.rpc('ll_guardar',{codigo:CODIGO,p_id:+id,p_rec:q[id]})).error}catch(e){error={message:String(e&&e.message||e)}}
+      if(error&&esRed(error)){NET=false;break}
+      if(error){console.warn('sync',id,error);break}
+      NET=true;n++;const c=cola();if(c[id]&&c[id].upd===q[id].upd){delete c[id];setCola(c)}}
+    banner();
+    if(n){try{await cargarRecs()}catch(e){}banner('✓ Se subieron '+n+' cambio(s) guardados sin internet.');if(V.view!=='ficha')render()}
+  }finally{window._sync=0}}
+addEventListener('online',()=>{NET=true;banner();sincronizar()});
+addEventListener('offline',()=>banner());
+setInterval(()=>{if(Object.keys(cola()).length||!NET||!navigator.onLine)sincronizar()},10000);
+setTimeout(banner,0);
 
 boot();
 </script></body></html>
