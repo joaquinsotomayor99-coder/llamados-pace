@@ -78,7 +78,7 @@ const group=(l,f)=>{const g={};for(const x of l)(g[f(x)]??=[]).push(x);return g}
 let render=()=>{document.getElementById('app').innerHTML=({home,list,ficha,resumen,estad}[V.view])()};
 
 // ---------- inicio: elegir quién llama ----------
-function home(){return`<h1>Llamados de postulación PACE</h1><div class="card"><h2>¿Quién eres?</h2><div class="users">${USERS.map(u=>{const L=STUDENTS.filter(s=>s.u===u),st=stats(L);return`<button data-u="${esc(u)}" onclick="pick(this.dataset.u)"><b>${esc(u)}</b><br><small>${esc(L[0].cp)} · ${esc([...new Set(L.map(s=>s.rg))].join(' · '))}<br>${st.tot} estudiantes · ${st.pct}% gestionado</small><div class="bar"><i style="width:${st.pct}%"></i></div></button>`}).join('')}</div></div><div class="row"><button onclick="go('resumen')">📊 Resumen general / consolidar</button><button onclick="go('estad')">📈 Estadísticas</button></div>`}
+function home(){return`<h1>Llamados de postulación PACE</h1><div class="card"><h2>¿Quién eres?</h2><div class="users">${USERS.map(u=>{const L=STUDENTS.filter(s=>s.u===u),st=stats(L);return`<button data-u="${esc(u)}" onclick="pick(this.dataset.u)"><b>${esc(u)}</b><br><small>${esc((L[0]||{}).cp)} · ${esc([...new Set(L.map(s=>s.rg))].join(' · '))}<br>${st.tot} estudiantes · ${st.pct}% gestionado</small><div class="bar"><i style="width:${st.pct}%"></i></div></button>`}).join('')}</div></div><div class="row"><button onclick="go('resumen')">📊 Resumen general / consolidar</button><button onclick="go('estad')">📈 Estadísticas</button></div>`}
 function goHome(){const i=document.getElementById('gs');i.value='';document.getElementById('gr').hidden=true;document.getElementById('layer').innerHTML='';go('home')}
 function gsearch(){const box=document.getElementById('gr'),q=document.getElementById('gs').value;const toks=norm(q).split(' ').filter(Boolean),rt=q.replace(/[.\-\s]/g,'').toUpperCase();
  if(norm(q).length<2){box.hidden=true;return}
@@ -190,7 +190,7 @@ const mapS=r=>({i:String(r.id),run:r.run||'',d:r.dv||'',rg:r.region||'(sin regi�
   cn:r.contacto_emergencia||'',pa:r.inscribe_paes||'',fu:r.fuas_completo||'',ne:'',u:r.llamador,cp:r.componente||'',raw:r});
 async function pagesRaw(fn,args){const out=[];for(let f=0;;f+=1000){const{data,error}=await sb.rpc(fn,args).range(f,f+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
 function setStudents(rows){STUDENTS=rows.filter(r=>r.llamador).map(mapS);ix={};STUDENTS.forEach(s=>ix[s.i]=s);
-  USERS=[...new Set(STUDENTS.map(s=>s.u))].sort((a,b)=>a.localeCompare(b,'es'))}
+  USERS=[...new Set([...STUDENTS.map(s=>s.u),'CONSTANZA TRONCOSO'])].sort((a,b)=>a.localeCompare(b,'es'))}
 async function cargarRecsRaw(){const rows=await pages('ll_listar',{codigo:CODIGO});const m={};rows.forEach(r=>m[r.estudiante_id]=r.rec);S.recs=m}
 async function boot(){
   const app=document.getElementById('app');
