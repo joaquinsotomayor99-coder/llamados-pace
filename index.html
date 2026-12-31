@@ -115,7 +115,7 @@ function ficha(){const s=$(V.id),r=rec(s.i),k=status(s.i),now=new Date(),p=n=>St
  return nav(s)+`<div class="who">Registrando como <b>${esc(S.user)}</b></div>
 <div class="card"><div class="sp"><h1 style="margin:0">${esc(nombre(s))}</h1><span><span class="badge ${bc(k)}">${k}</span><span id="habw">${htag(s.i)}</span></span></div>
 <div class="info" style="margin-top:8px"><div><span>RUN:</span> <b>${rutS(s)}</b></div><div><span>Región / comuna:</span> ${esc(s.rg)} · ${esc(s.cm)}</div><div><span>Colegio:</span> ${esc(s.ee)} (${esc(s.rb)})</div><div><span>% notas:</span> ${esc(pctNotas(s.nt))}</div>${s.cu?`<div><span>Curso:</span> ${esc(s.cu)}</div>`:''}<div><span>Componente:</span> ${esc(s.cp)}</div>
-<div><span>Celular estudiante:</span> ${tl(s.tel)}</div><div><span>Celular emergencia:</span> ${tl(s.te)}</div><div><span>Contacto emergencia:</span> ${esc(s.cn||'—')}</div><div><span>Correo:</span> ${esc(s.em||'—')}</div><div><span>Inscribe PAES:</span> ${esc(s.pa||'—')}</div><div><span>FUAS completo:</span> ${esc(s.fu||'—')}</div><div><span>NEE:</span> ${esc(s.ne||'—')}</div></div></div>
+<div><span>Celular estudiante:</span> ${tl(s.tel)}</div><div><span>Celular emergencia:</span> ${tl(s.te)}</div><div><span>Contacto emergencia:</span> ${esc(s.cn||'—')}</div><div><span>Correo:</span> ${esc(s.em||'—')}</div><div><span>Inscribe PAES:</span> ${esc(s.pa||'—')}</div><div><span>FUAS completo:</span> ${esc(s.fu||'—')}</div></div></div>
 <div class="card"><h2>Contacto</h2><div class="g2">
  ${sel('inicia','Profesional que inicia el contacto',P,S.user)}${sel('canal','Canal de atención',LISTS.canal)}${sel('contacto','Estado del contacto',LISTS.contacto)}
  ${f('fecha','Fecha (DD-MM-AÑO)',`<input data-f="fecha" value="${esc(r.fecha||p(now.getDate())+'-'+p(now.getMonth()+1)+'-'+now.getFullYear())}">`)}${f('hora','Hora (HH:MM)',`<input data-f="hora" value="${esc(r.hora||p(now.getHours())+':'+p(now.getMinutes()))}">`)}
@@ -172,9 +172,9 @@ ${regs.filter(r=>(!FR||r===FR)&&byReg[r]).map(r=>{const g=group(byReg[r],s=>s.u)
 function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;a.click()}
 const RESP='Respaldo (no editar)';
 const RL=[['inicia','Profesional que inicia el contacto'],['canal','Canal de atención'],['contacto','Estado del contacto'],['fecha','Fecha'],['hora','Hora'],['hab','Habilitado'],['paes','Rinde PAES'],['c1','Carrera preferencia 1'],['i1','IES preferencia 1'],['c2','Carrera preferencia 2'],['i2','IES preferencia 2'],['c3','Carrera preferencia 3'],['i3','IES preferencia 3'],['finaliza','Profesional que finaliza el contacto'],['estado','Estado de postulación'],['motivo','Motivo no postula'],['obs','Observaciones']];
-function exportCSV(u){const H=['Profesional asignado','Región','Comuna','Colegio','RBD','RUN','DV','Nombres','Apellidos','Celular estudiante','Correo','Celular emergencia','Contacto emergencia','Inscribe PAES','FUAS completo','NEE','Estado',...RL.map(x=>x[1]),RESP];
+function exportCSV(u){const H=['Profesional asignado','Región','Comuna','Colegio','RBD','RUN','DV','Nombres','Apellidos','Celular estudiante','Correo','Celular emergencia','Contacto emergencia','Inscribe PAES','FUAS completo','Estado',...RL.map(x=>x[1]),RESP];
  const q=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};const out=[H.map(q).join(';')];
- STUDENTS.filter(s=>!u||s.u===u).forEach(s=>{const r=rec(s.i);out.push([s.u,s.rg,s.cm,s.ee,s.rb,s.run,s.d,s.no,s.ap,s.tel,s.em,s.te,s.cn,s.pa,s.fu,s.ne,status(s.i),...RL.map(x=>r[x[0]]||''),S.recs[s.i]?JSON.stringify({id:s.i,rec:S.recs[s.i]}):''].map(q).join(';'))});
+ STUDENTS.filter(s=>!u||s.u===u).forEach(s=>{const r=rec(s.i);out.push([s.u,s.rg,s.cm,s.ee,s.rb,s.run,s.d,s.no,s.ap,s.tel,s.em,s.te,s.cn,s.pa,s.fu,status(s.i),...RL.map(x=>r[x[0]]||''),S.recs[s.i]?JSON.stringify({id:s.i,rec:S.recs[s.i]}):''].map(q).join(';'))});
  dl(`resultados_llamados_${(u||'todos').replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.csv`,'\ufeff'+out.join('\r\n'))}
 function parseCSV(s){const R=[];let r=[],c='',q=0;for(let i=0;i<s.length;i++){const h=s[i];if(q){if(h==='"'){if(s[i+1]==='"'){c+='"';i++}else q=0}else c+=h}else if(h==='"')q=1;else if(h===';'){r.push(c);c=''}else if(h==='\n'){r.push(c);R.push(r);r=[];c=''}else if(h!=='\r')c+=h}if(c||r.length){r.push(c);R.push(r)}return R}
 async function importar(files){let n=0,u=0,bad=[];for(const f of files){try{const R=parseCSV((await f.text()).replace(/^\ufeff/,'')),k=R[0].indexOf(RESP);if(k<0)throw 0;
@@ -187,7 +187,7 @@ const sb=supabase.createClient('https://braadskpybkxvolihnmy.supabase.co','eyJhb
 // los datos se muestran EXACTAMENTE como están en la base (sin limpiar); raw = fila original
 const mapS=r=>({i:String(r.id),run:r.run||'',d:r.dv||'',rg:r.region||'(sin región)',cm:r.comuna||'',ee:r.ee||'',rb:r.rbd||'',cu:r.curso||'',nt:r.pct_notas||'',
   no:r.nombres||'',ap:r.apellidos||'',tel:r.celular_estudiante||'',em:r.correo_estudiante||'',te:r.celular_emergencia||'',
-  cn:r.contacto_emergencia||'',pa:r.inscribe_paes||'',fu:r.fuas_completo||'',ne:r.nee||'',u:r.llamador,cp:r.componente||'',raw:r});
+  cn:r.contacto_emergencia||'',pa:r.inscribe_paes||'',fu:r.fuas_completo||'',ne:'',u:r.llamador,cp:r.componente||'',raw:r});
 async function pages(fn,args){const out=[];for(let f=0;;f+=1000){const{data,error}=await sb.rpc(fn,args).range(f,f+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
 function setStudents(rows){STUDENTS=rows.filter(r=>r.llamador).map(mapS);ix={};STUDENTS.forEach(s=>ix[s.i]=s);
   USERS=[...new Set(STUDENTS.map(s=>s.u))].sort((a,b)=>a.localeCompare(b,'es'))}
@@ -287,7 +287,7 @@ function descargarBase(){
   if(!window.XLSX)return alert('No se pudo cargar la librería de Excel.');
   const base=STUDENTS.map(s=>({'RUN':s.run,'DV':s.d,'REGIÓN':s.raw.region||'','COMUNA':s.cm,'EE':s.ee,'RBD':s.rb,'CURSO':s.cu,'% NOTAS':s.raw.pct_notas||'','NOMBRES (MAYÚSCULA)':s.no,'APELLIDOS (MAYÚSCULA)':s.ap,
     'CELULAR DEL ESTUDIANTE (FORMATO 9 XXXXXXXX)':s.raw.celular_estudiante||'','CORREO ELECTRÓNICO ESTUDIANTE (MAYÚSCULA)':s.raw.correo_estudiante||'','CELULAR DE EMERGENCIA (FORMATO 9 XXXXXXXX)':s.raw.celular_emergencia||'',
-    'NOMBRE DEL CONTACTO DE EMERGENCIA/ APODERADO (MAYÚSCULA)':s.cn,'INSCRIBE PAES (SI O NO)':s.pa,'FUAS COMPLETO (SI O NO)':s.fu,'NEE (SI O NO)':s.ne,'PROFESIONAL/LABORANTE ASIGNADO':s.u,'COMPONENTE':s.cp}));
+    'NOMBRE DEL CONTACTO DE EMERGENCIA/ APODERADO (MAYÚSCULA)':s.cn,'INSCRIBE PAES (SI O NO)':s.pa,'FUAS COMPLETO (SI O NO)':s.fu,'PROFESIONAL/LABORANTE ASIGNADO':s.u,'COMPONENTE':s.cp}));
   const ll=STUDENTS.filter(s=>conReg(rec(s.i))).map(s=>{const r=rec(s.i),o={'RUN':s.run,'ESTUDIANTE':nombre(s),'PROFESIONAL ASIGNADO':s.u,'ESTADO':status(s.i)};RL.forEach(([k,l])=>o[l]=r[k]||'');return o});
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(base),'Base');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(ll.length?ll:[{'Sin llamados registrados':''}]),'Llamados');
   XLSX.writeFile(wb,'base_completa_PACE_'+new Date().toISOString().slice(0,10)+'.xlsx')}
